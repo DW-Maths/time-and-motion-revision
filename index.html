@@ -1,0 +1,2015 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time and Motion Revision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Lexend:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+/* Layout: exercise-book page on graph paper (matches the Venn, Tree, Bivariate and Quadratics tasks); one part per screen with a sticky progress strip. */
+:root{
+  --paper:#f6f8fc; --grid:#e6ebf4; --surface:#ffffff; --ink:#1b2333; --muted:#596378;
+  --line:#d3dae7; --accent:#2350b8; --accent-soft:#e3eafb; --warn:#a66300;
+  --ok:#1d8048; --ok-soft:#e1f3e8; --bad:#c13a3a; --bad-soft:#fbe6e6;
+  --z1:#cfe0ff; --z2:#ffe2b8; --z3:#d4f0dc; --map-line:#7d879b;
+  --miss:#e07a10; --miss-soft:#fff1e0; --miss-glow:rgba(224,122,16,.5);
+  --band-g:#b7e1cd; --band-g-ink:#0f3d23; --band-o:#fcd9a8; --band-o-ink:#5a3300; --band-r:#f4c7c3; --band-r-ink:#5c1612;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Lexend", "Segoe UI", system-ui, sans-serif;
+  --f-math:"STIX Two Text", "Cambria Math", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
+  --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
+  --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#10151f; --grid:#161d2b; --surface:#19202e; --ink:#e7ebf3; --muted:#a0aabd;
+  --line:#2f3a51; --accent:#86a8ff; --accent-soft:#25335a; --warn:#f0b35a;
+  --ok:#5fcf8c; --ok-soft:#183626; --bad:#ff8585; --bad-soft:#3d1d22;
+  --z1:#243a66; --z2:#5a4220; --z3:#1f4a30; --map-line:#8d97ab;
+  --miss:#f5a35a; --miss-soft:#3a2a17; --miss-glow:rgba(245,163,90,.5); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background-color:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.02rem;font-weight:600}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.m{font-family:var(--f-math);font-weight:600;font-size:1.12em;white-space:nowrap}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .bar{max-width:900px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.who{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 140px}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 .85rem var(--f-body);cursor:pointer;display:grid;place-items:center}
+.step.cur{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+.step.done{border-color:var(--accent);color:var(--accent)}
+.step:disabled{opacity:.4;cursor:not-allowed}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--muted);font-size:.95rem}
+.timer.over{color:var(--warn)}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:22px;min-width:0}
+.panel-head{display:grid;gap:6px}
+.q{display:grid;gap:12px;padding-top:18px;border-top:1px dashed var(--line);min-width:0}
+.q-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q-top>span:nth-child(2){flex:1 1 240px;min-width:0}
+.q-num{font-family:var(--f-display);font-weight:800;color:var(--accent)}
+.q-tag{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.q-mark{margin-left:auto;font-weight:600;font-size:.9rem;padding:2px 10px;border-radius:99px}
+.q-mark:empty{display:none}
+.q.ok .q-mark{background:var(--ok-soft);color:var(--ok)}
+.q.part .q-mark{background:var(--accent-soft);color:var(--accent)}
+.q.bad .q-mark{background:var(--bad-soft);color:var(--bad)}
+.tip{font-size:.9rem;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.key{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:.95rem}
+.ctx{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+
+/* map + number line */
+.map{width:100%;max-width:440px;height:auto;display:block}
+.map .st{stroke:var(--map-line);stroke-width:1.4;stroke-linejoin:round}
+.map .z1{fill:var(--z1)} .map .z2{fill:var(--z2)} .map .z3{fill:var(--z3)}
+.map .sn{font:700 15px var(--f-body);fill:var(--ink);text-anchor:middle}
+.map .cd{fill:var(--ink)}
+.map .cn{font:500 12.5px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3.5px;stroke-linejoin:round}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:.92rem;font-weight:600}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px;border:1px solid var(--map-line)}
+.map-row{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.map-row{grid-template-columns:1fr}}
+.plot{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.plot .pbg{fill:var(--surface)}
+.plot .ax{stroke:var(--ink);stroke-width:2}
+.plot .tk2{fill:var(--muted);font:600 19px var(--f-body)}
+.plot .um circle{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.plot .um text{fill:var(--surface);font:700 16px var(--f-body);text-anchor:middle}
+.plot .um.okc circle{fill:var(--ok)}
+.plot .um.badc circle{fill:var(--bad)}
+.plot .ring{fill:none;stroke:var(--ok);stroke-width:2.4;stroke-dasharray:4 3}
+.plot .ringt{fill:var(--ok);font:700 15px var(--f-body);text-anchor:middle}
+.plot.tap{cursor:crosshair}
+.line-box{max-width:640px;width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.status{font-size:.88rem;color:var(--muted)}
+
+/* tables */
+.tw-wrap{overflow-x:auto}
+table.tw{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.tw th,table.tw td{border:1.5px solid var(--ink);padding:6px 10px;text-align:center;min-width:52px}
+table.tw th{background:var(--paper);font-weight:600}
+table.tw td{font-weight:600}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;align-content:start;min-width:0;background:var(--surface)}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:500 .95rem var(--f-body);border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 14px;cursor:pointer;text-align:left}
+.chip.m-chip{font-family:var(--f-math);font-size:1.1rem;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--surface)}
+.chip.should{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.chip.should[aria-pressed="true"]{background:var(--ok);border-color:var(--ok)}
+.chip.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--ink)}
+.chip.city{font-weight:600}
+.chips.marked .chip.should{border-style:solid}
+
+/* inputs */
+input.box{font:600 1rem var(--f-body);text-align:center;padding:6px 4px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums;width:4.4em}
+input.box.time{width:5.2em}
+input.box.frac{width:6.4em}
+input.box:focus{border-color:var(--accent);outline:none}
+input.box.okc{border-color:var(--ok);background:var(--ok-soft)}
+input.box.badc{border-color:var(--bad);background:var(--bad-soft)}
+.qlist{display:grid;gap:14px}
+.qa{display:grid;gap:8px;min-width:0}
+.qa-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qa-text{min-width:0}
+.ql{font-weight:600;color:var(--muted);margin-right:6px}
+.unit{color:var(--muted);font-weight:500}
+.work{font-family:var(--f-math);font-size:1.05rem;display:grid;gap:2px}
+
+/* buttons */
+.nav{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.btn{font:600 1rem var(--f-body);border-radius:12px;padding:12px 22px;border:1.5px solid var(--accent);cursor:pointer;background:var(--surface);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--surface)}
+.btn.check{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.step:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* start */
+.hero{display:grid;gap:14px;padding-block:18px 26px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.field{display:grid;gap:6px}
+.field .hint{font-size:.85rem;color:var(--muted)}
+.field label{font-weight:600;font-size:.9rem}
+.field input{font:500 1.05rem var(--f-body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.field input:focus{border-color:var(--accent);outline:none}
+.parts-list{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:p}
+.parts-list li{display:flex;gap:12px;align-items:baseline;counter-increment:p}
+.parts-list li::before{content:counter(p);font-family:var(--f-display);font-weight:800;color:var(--accent);width:1.2em;flex:none}
+.rules{display:grid;gap:10px}
+.preview-note{font-size:.9rem;border:1px dashed var(--warn);color:var(--warn);border-radius:10px;padding:8px 12px}
+.ex code{font:600 1rem var(--f-body);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:2px 8px}
+
+/* feedback / results */
+.fb{border-left:4px solid var(--bad);background:var(--bad-soft);border-radius:0 10px 10px 0;padding:10px 14px;font-size:.92rem;display:grid;gap:8px;min-width:0}
+.fb b.fb-h{color:var(--bad)}
+.part-result{border-radius:12px;padding:12px 16px;font-weight:500;display:grid;gap:4px}
+.part-result.good{background:var(--ok-soft);color:var(--ok);border:1px solid var(--ok)}
+.part-result.mixed{background:var(--accent-soft);color:var(--ink);border:1px solid var(--accent)}
+.part-result strong{font-family:var(--f-display);font-size:1.25rem}
+.nav-hint{flex-basis:100%;text-align:right;font-size:.88rem;color:var(--muted)}
+table.scores{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.scores th,table.scores td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+table.scores th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.scores td.n{text-align:right;font-weight:600;white-space:nowrap}
+table.scores tr.total td{border-bottom:0;border-top:2px solid var(--ink);font-family:var(--f-display);font-weight:800;font-size:1.25rem}
+.scores-wrap{overflow-x:auto}
+@media (max-width:560px){table.scores th,table.scores td{padding:8px 4px;font-size:.88rem}table.scores td.n{font-size:.88rem}table.scores tr.total td{font-size:1rem}}
+.save{padding:12px 14px;border-radius:12px;border:1px solid var(--line);font-weight:500}
+.save.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.save.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.save.wait{color:var(--muted)}
+/* missed answers pulse orange when Check answers is pressed */
+.missing{animation:missPulse 1.1s ease-in-out infinite}
+input.box.missing{border-color:var(--miss);background:var(--miss-soft)}
+.missing:not(input){border-radius:12px;outline:2px solid var(--miss);outline-offset:4px}
+/* new interactives */
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;max-width:480px}
+.mcol{display:grid;gap:8px;align-content:start}
+.mcol h3{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.chip .bdg{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .78rem var(--f-body);margin-left:8px;padding:0 4px}
+.chip[aria-pressed="true"] .bdg{background:var(--surface);color:var(--accent)}
+.chip.okc{border-color:var(--ok);background:var(--ok-soft)}
+.chip.badc{border-color:var(--bad);background:var(--bad-soft)}
+.clock-wrap{display:flex;gap:18px 26px;flex-wrap:wrap;align-items:center}
+.clock-box{border-radius:12px;padding:4px}
+.clock{width:190px;height:190px;display:block}
+.clock .face{fill:var(--surface);stroke:var(--ink);stroke-width:3}
+.clock .tk{stroke:var(--ink);stroke-width:2}
+.clock .num{font:600 15px var(--f-body);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.clock .hh{stroke:var(--ink);stroke-width:7;stroke-linecap:round}
+.clock .mh{stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.clock .ghost line{stroke:var(--ok);stroke-dasharray:6 4;stroke-linecap:round}
+.clock .hub{fill:var(--ink)}
+.ctrls{display:grid;gap:10px;min-width:0}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn.sm{padding:7px 12px;font-size:.92rem;border-radius:9px}
+input.rng{width:100%;max-width:440px;accent-color:var(--accent)}
+.readout{font:800 2.1rem var(--f-display);font-variant-numeric:tabular-nums;line-height:1}
+.slider-box{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;max-width:480px;min-width:0}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slot{min-width:118px;border:1.5px dashed var(--line);border-radius:10px;padding:7px 10px;font-weight:600;background:var(--paper);color:var(--muted);text-align:left;font-family:var(--f-body);font-size:.95rem}
+.slot.filled{border-style:solid;border-color:var(--accent);background:var(--surface);color:var(--ink);cursor:pointer}
+.slot.okc{border-color:var(--ok);background:var(--ok-soft)}
+.slot.badc{border-color:var(--bad);background:var(--bad-soft)}
+.slot b{color:var(--accent);margin-right:6px}
+.chip.used{opacity:.4}
+.map .st.tap,.map .sn.tap{cursor:pointer}
+.map .st.sel{stroke:var(--accent);stroke-width:4.5}
+.map .st.okc{stroke:var(--ok);stroke-width:4.5}
+.map .st.badc{stroke:var(--bad);stroke-width:4.5;stroke-dasharray:7 4}
+.map .cd,.map .cn{pointer-events:none}
+@keyframes missPulse{0%,100%{box-shadow:0 0 0 0 var(--miss-glow)}50%{box-shadow:0 0 0 7px var(--miss-glow)}}
+.nav-hint.warn{color:var(--miss);font-weight:600}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.missing{box-shadow:0 0 0 4px var(--miss-glow)}}
+.tr-end{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn.end-btn{padding:8px 14px;font-size:.88rem;border-radius:10px;min-height:44px;line-height:1.2}
+.end-confirm{max-width:1240px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+.end-confirm p{margin:0}
+.end-btns{display:flex;gap:10px}
+.end-btns .btn{min-height:44px;padding:8px 18px}
+@media (max-width:560px){.who{flex:1 1 70px}.live-stat{min-width:0;max-width:62%;overflow:hidden;text-overflow:ellipsis}.tr-end{width:100%;justify-content:space-between}.btn.end-btn{font-size:.82rem;padding:6px 10px}}
+/* Phone held sideways: keep the sticky bar short so the task has room */
+@media (max-height:500px) and (min-width:561px){
+  .top .bar{padding-block:6px;row-gap:6px}
+  .steps{gap:4px}
+  .step{width:36px;height:36px}
+  .tr-end{gap:8px}
+  .btn.end-btn{font-size:.8rem;padding:6px 10px;min-height:40px}
+}
+
+@media (pointer:coarse){
+  input.box{font-size:16px}
+  .step{width:40px;height:40px;font-size:.95rem}
+  .chip,.btn.sm,.slot{min-height:44px}
+  #resTable thead th .sortbtn{min-height:40px;padding:8px 6px;margin:-8px -6px}
+}
+.class-tag{display:inline-flex;gap:8px;align-items:center;font-weight:600;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;align-self:end}
+
+/* live sending status (student) */
+.live-stat{font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.live-stat.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.live-stat:empty{display:none}
+
+/* teacher screen */
+.link-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.link-row input{flex:1 1 280px;min-width:0;font:500 1rem var(--f-body);padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.copy-msg{font-size:.88rem;color:var(--ok);font-weight:600}
+.res-head{display:flex;gap:12px 18px;align-items:center;flex-wrap:wrap}
+.res-head h2{flex:1 1 auto}
+.counts{font-weight:600;font-variant-numeric:tabular-nums}
+.conn{display:inline-flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted)}
+.conn .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.conn.live .dot{background:var(--ok)}
+.conn.wait .dot{background:var(--miss)}
+.conn.bad .dot{background:var(--bad)}
+.conn.bad{color:var(--bad)}
+.res-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* Name column stays in view while the results table scrolls sideways on a narrow screen */
+table.res th:first-child,table.res td.name{position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
+/* Bigger tap targets on touch screens */
+table.res{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.res th,table.res td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.res th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;line-height:1.25}
+table.res th.pc,table.res td.pc{text-align:center;min-width:64px}
+table.res td.pc{font-weight:600;border-left:2px solid var(--surface)}
+table.res td.name{font-weight:600;min-width:120px;max-width:220px;overflow-wrap:break-word}
+#teacher.wrap{max-width:1180px}
+table.res td:last-child,table.res th:last-child{white-space:nowrap}
+table.res th .sortbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+table.res th.pc .sortbtn{justify-content:center}
+table.res th .sortbtn:hover{color:var(--ink);background:var(--paper)}
+table.res th .sortbtn:focus-visible{outline:2px solid var(--accent, #2563eb);outline-offset:1px}
+table.res th .arrow{opacity:.35;font-size:.9em;letter-spacing:0}
+table.res th .arrow.on{opacity:1;color:var(--ink)}
+td.pc.g{background:var(--band-g);color:var(--band-g-ink)}
+td.pc.o{background:var(--band-o);color:var(--band-o-ink)}
+td.pc.r{background:var(--band-r);color:var(--band-r-ink)}
+td.status{white-space:nowrap}
+table.res td.att{text-align:center;font-weight:600}
+td.status.fin{color:var(--ok);font-weight:600}
+td.status.ended{color:var(--warn);font-weight:600}
+td.pc.nd{color:var(--muted);font-style:italic;font-size:.9em}
+.empty{color:var(--muted);text-align:center;padding:26px 8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.confirm{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--bad-soft);border:1px solid var(--bad);border-radius:12px;padding:10px 14px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.danger.solid{background:var(--bad);color:var(--surface)}
+.print-title{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;background-image:none;color:#000}
+  body::before,.no-print,#app,#top{display:none!important}
+  .wrap{max-width:none;padding:0}
+  .panel{border:0;padding:0;background:#fff}
+  .print-title{display:block;font:700 16pt var(--f-display);margin-bottom:8px;color:#000}
+  table.res{font-size:9pt;color:#000;width:100%;table-layout:auto}
+  table.res th,table.res td{padding:5px 5px}
+  table.res th.pc,table.res td.pc{min-width:0}
+  table.res th{color:#333}
+  table.res th .arrow{display:none}
+  table.res th,table.res td{border-bottom:1px solid #bbb}
+  table.res td.pc{-webkit-print-color-adjust:exact;print-color-adjust:exact;border-left:2px solid #fff}
+  td.pc.g{background:#b7e1cd!important;color:#0f3d23}
+  td.pc.o{background:#fcd9a8!important;color:#5a3300}
+  td.pc.r{background:#f4c7c3!important;color:#5c1612}
+}
+/* ---------- Student top banner ----------
+   Laptop: one row (name · class, status, part circles, timer, End my task at the far right).
+   Phone: two compact rows. */
+.live-stat .ls-short{display:none}
+@media (min-width:561px) and (min-height:501px){
+  .top .bar{max-width:1240px;flex-wrap:nowrap;gap:12px}
+  .who{flex:0 1 auto}
+  .steps{flex-wrap:nowrap;flex:0 0 auto}
+  .live-stat{flex:0 0 auto}
+  .tr-end{flex-wrap:nowrap;flex:0 0 auto}
+  .btn.end-btn{white-space:nowrap}
+}
+/* narrower laptop: shrink slightly so it stays on one row (never shorten the wording) */
+@media (min-width:561px) and (max-width:1180px) and (min-height:501px){
+  .top .bar{gap:8px;padding-block:8px}
+  .who{font-size:.9rem}
+  .live-stat{font-size:.76rem;padding:3px 8px}
+  .steps{gap:4px}
+  .step{width:28px;height:28px;font-size:.8rem}
+  .timer{font-size:.85rem}
+  .tr-end{gap:8px}
+  .btn.end-btn{font-size:.8rem;padding:6px 10px;min-height:36px}
+}
+/* phone turned sideways: two compact rows */
+@media (max-height:500px) and (min-width:561px){
+  .top .bar{flex-wrap:wrap;row-gap:4px;padding-block:5px;gap:8px}
+  .steps{flex-wrap:nowrap}
+  .step{width:32px;height:32px}
+  .tr-end{flex-basis:100%;justify-content:flex-end;gap:10px}
+  .btn.end-btn{font-size:.78rem;padding:4px 10px;min-height:34px}
+  .timer{font-size:.85rem}
+}
+/* phone held upright: two compact rows; row 1 name, short status, circles; row 2 timer and End */
+@media (max-width:560px){
+  .top .bar{flex-wrap:wrap;gap:6px;row-gap:4px;padding-block:6px}
+  .who{flex:1 1 0;min-width:0;font-size:.88rem;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.2}
+  .live-stat{flex:0 0 auto;font-size:.72rem;padding:2px 7px;max-width:none}
+  .live-stat .ls-short{display:inline}
+  .live-stat .ls-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .steps{flex:0 0 auto;flex-wrap:nowrap;gap:4px}
+  .step{width:28px;height:28px;font-size:.8rem}
+  .tr-end{flex-basis:100%;width:auto;justify-content:space-between;gap:8px}
+  .timer{font-size:.82rem}
+  .btn.end-btn{font-size:.76rem;padding:4px 10px;min-height:34px}
+}
+/* ---------- Time and Motion: recaps, graphs, maps, tables ---------- */
+.ctx{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+/* graphs */
+.plot .gl{stroke:var(--line);stroke-width:1}
+.plot .ax{stroke:var(--ink);stroke-width:1.8}
+.plot .frame{fill:none;stroke:var(--line);stroke-width:1}
+.plot .tk{fill:var(--muted);font:500 11px var(--f-body)}
+.plot .tt{fill:var(--ink);font:600 12px var(--f-body)}
+.plot .pt{fill:var(--accent);stroke:var(--surface);stroke-width:1.5}
+.plot .pt.given{fill:var(--muted)}
+.plot .pt.okc{fill:var(--ok)}
+.plot .pt.badc{fill:var(--bad)}
+.plot .ring{fill:none;stroke:var(--ok);stroke-width:2.2;stroke-dasharray:3 2}
+.plot .curve{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+.plot .axl{stroke:var(--mean);stroke-width:2;stroke-dasharray:6 4}
+.plot .kp{fill:var(--ink);stroke:var(--surface);stroke-width:1.5}
+.plot .lab{font:700 14px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.graph-box{max-width:460px;width:100%;min-width:0}
+.graph-row{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.graph-row{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-l{font-size:.85rem;font-weight:600;color:var(--muted)}
+table.tw th,table.tw td{border:1.5px solid var(--ink);padding:6px 8px;text-align:center;min-width:52px}
+table.tw th{background:var(--paper);font-weight:600;font-family:var(--f-math);font-size:1.1rem}
+table.tw td input.box{width:3.4em}
+.tf{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.tf:last-child{border-bottom:0}
+.tf>span{flex:1 1 240px;min-width:0}
+/* word bank + sentences */
+.bank{display:flex;flex-wrap:wrap;gap:6px 8px}
+.bank span{padding:3px 12px;border:1.5px solid var(--accent);border-radius:99px;font-weight:600;font-size:.92rem;color:var(--accent);background:var(--surface)}
+.sent{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 0}
+.sent .ql{font-weight:600;color:var(--muted)}
+select.pick{font:500 .95rem var(--f-body);padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);max-width:100%}
+select.pick:focus{border-color:var(--accent);outline:none}
+select.pick.okc{border-color:var(--ok);background:var(--ok-soft)}
+select.pick.badc{border-color:var(--bad);background:var(--bad-soft)}
+.calc{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.05rem}
+.small-btn{font:500 .85rem var(--f-body);color:var(--muted);background:none;border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
+.small-btn:hover{color:var(--ink)}
+/* additions for the Time and Motion revision */
+/* Missed answers: orange pulse when Check is pressed with blanks */
+.btn.check.notready{opacity:.45}
+.recap{display:grid;gap:8px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px 16px;font-size:.95rem;min-width:0}
+.recap .eg{font-family:var(--f-math);font-size:1.05rem;border-top:1px dashed var(--accent);padding-top:8px}
+.tables{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;min-width:0}
+.tables>*{min-width:0;max-width:100%}
+.tw-wrap{max-width:100%}
+table.data{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem;background:var(--surface)}
+table.data caption{caption-side:top;text-align:left;font-family:var(--f-display);font-weight:600;padding-bottom:6px}
+table.data th,table.data td{border:1px solid var(--line);padding:6px 10px;text-align:center;white-space:nowrap}
+table.data th{background:var(--paper);font-weight:600}
+table.data th:first-child,table.data td:first-child{text-align:left}
+input.box.time{width:6.6em}
+input.box.wide{width:5.6em}
+.hint-btn{justify-self:start}
+.map{width:100%;height:auto;display:block;max-width:460px}
+.map .cell{fill:var(--surface);stroke:var(--line);stroke-width:1}
+.map .road{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:3 4;opacity:.7}
+.map .hd{fill:var(--muted);font:600 12px var(--f-body)}
+.map .place{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.map .pl{font:700 13px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.map .hw{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.map .sz{stroke:var(--mean);stroke-width:5;stroke-linecap:round}
+.map .gv{stroke:var(--guide);stroke-width:5;stroke-dasharray:9 7;stroke-linecap:round}
+.map .dl{font:700 13px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
+.map .town{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}
+.legend{display:grid;gap:6px;font-size:.9rem}
+.legend span.sw{display:inline-block;width:34px;height:0;border-top:5px solid var(--accent);vertical-align:middle;margin-right:8px;border-radius:3px}
+.legend span.sw.gv{border-top-style:dashed;border-color:var(--guide)}
+.legend span.sw.sz{border-color:var(--mean)}
+.plot .path{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round}
+.plot .path.ans{stroke:var(--ok);stroke-dasharray:6 4}
+/* ---------- Twelve part circles on a phone ----------
+   Upright: three slim rows (name + status, all circles sized to fit, timer + End).
+   Sideways: two rows (name, short status, circles / timer + End). */
+@media (max-width:560px){
+  .steps{flex:1 1 100%;order:3;gap:3px;justify-content:space-between}
+  .step{flex:1 1 0;min-width:0;max-width:30px;width:auto;height:auto;aspect-ratio:1/1;font-size:.72rem;padding:0}
+  .tr-end{order:4}
+}
+@media (max-height:500px) and (min-width:561px){
+  .live-stat .ls-short{display:inline}
+  .live-stat .ls-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .live-stat{font-size:.72rem;padding:2px 7px}
+  .who{flex:1 1 0;min-width:0;font-size:.88rem}
+  .steps{gap:3px}
+  .step{width:27px;height:27px;font-size:.76rem}
+}
+/* Print: twelve parts plus the other columns must fit on one A4 landscape page */
+@media print{
+  table.res{font-size:8pt;table-layout:fixed;width:100%}
+  table.res th,table.res td{padding:4px 3px;letter-spacing:0;overflow-wrap:anywhere}
+  table.res th{font-size:6.5pt}
+  table.res th .sortbtn{font-size:6.5pt;letter-spacing:0;padding:0}
+  table.res th:first-child,table.res td.name{width:13%}
+  table.res td.status,table.res th:nth-last-child(3){width:8%}
+}
+</style>
+
+</head>
+<body>
+
+<header class="top" id="top" hidden>
+  <div class="bar">
+    <div class="who" id="who"></div>
+    <span class="live-stat" id="liveStat" role="status"></span>
+    <nav class="steps" id="steps" aria-label="Parts"></nav>
+    <div class="tr-end">
+      <div class="timer" id="timer" aria-live="off">0:00</div>
+      <button class="btn end-btn" id="endBtn" type="button" hidden>End my task, and send my scores</button>
+    </div>
+  </div>
+  <div class="end-confirm" id="endConfirm" role="alertdialog" aria-labelledby="endQ" hidden>
+    <p id="endQ"><strong>Are you sure? You can't go back.</strong></p>
+    <div class="end-btns"><button class="btn" id="endNo" type="button">Keep going</button><button class="btn primary" id="endYes" type="button">Yes</button></div>
+  </div>
+</header>
+
+<main class="wrap" id="app" hidden>
+  <section id="s-start" class="screen">
+    <div class="hero">
+      <span class="eyebrow">Year 11 Essential · Revision lesson</span>
+      <h1>Time and Motion Revision</h1>
+      <p class="muted">About 40 minutes. There are twelve parts. Scales and distance–time graphs each have a basics part, then a harder part. Each part starts with a quick recap, so read it first. At the end of each part, press <b>Check answers</b> and read the feedback before you move on. Have a calculator and your gridbook ready for working.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Your details</h2><p class="muted">Type your name so your teacher gets your results.</p></div>
+      <form class="form" id="nameForm" autocomplete="off">
+        <div class="field"><label for="fn">First name</label><input id="fn" required maxlength="40"><span class="hint">If someone in your class has the same first name, add your surname initial, e.g. Sam B.</span></div>
+        <div class="class-tag" id="classTag" hidden>Class: <span id="classShow"></span></div>
+        <div class="field" id="classField" hidden><label for="cl">Class</label><input id="cl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
+      </form>
+      <ul class="parts-list" id="partsList"></ul>
+      <ul class="parts-list" id="partsList"></ul>
+      <div class="rules">
+        <div class="key"><b>Numbers.</b> Type numbers only, with no units. The unit is written next to the box. For money, leave out the $ sign.</div>
+        <div class="key"><b>Hours and minutes.</b> Some answers have an <b>h</b> box and a <b>min</b> box. For 2 hours 5 minutes, type <span class="ex"><code>2</code></span> and <span class="ex"><code>5</code></span>. If it is less than an hour, put <span class="ex"><code>0</code></span> in the h box.</div>
+        <div class="key"><b>Clock times.</b> Type 24-hour times like <span class="ex"><code>1640</code></span>. Type 12-hour times with am or pm, like <span class="ex"><code>4:40 pm</code></span>.</div>
+        <div class="key"><b>Choosing and plotting.</b> Tap a button to choose. On a graph, tap to plot a point and tap it again to remove it.</div>
+        <div class="key"><b>Hints.</b> Some questions have a <b>Show hint</b> button. Using it is fine. This is revision.</div>
+      <div class="nav"><span></span><button class="btn primary" id="startBtn" disabled>Start the task</button></div>
+    </div>
+  </section>
+
+  <div id="partHost"></div>
+
+  <section id="s-review" class="screen" hidden>
+    <div class="panel">
+      <div class="panel-head"><span class="eyebrow" id="revEyebrow">All parts checked</span><h2 id="revTitle">Ready to submit</h2>
+        <p class="muted" id="revSub">Here are your scores. Press Submit to send them to your teacher.</p></div>
+      <div class="scores-wrap"><table class="scores" id="scoreTable"></table></div>
+      <div class="save" id="saveStatus" role="status" hidden></div>
+      <div class="nav"><button class="btn" id="revBack">Back to Part 12</button><span style="display:flex;gap:12px;flex-wrap:wrap;margin-left:auto"><button class="btn primary" id="submitBtn">Submit</button><button class="btn primary" id="againBtn" type="button" hidden>Start again</button></span></div>
+      <p class="muted" id="againNote" hidden>You can start again once your results have been sent to your teacher.</p>
+    </div>
+  </section>
+
+  <div class="nav" id="partNav" hidden style="margin-top:16px">
+    <button class="btn" id="prevBtn">Back</button>
+    <span style="display:flex;gap:12px;flex-wrap:wrap">
+      <button class="btn check" id="checkBtn">Check answers</button>
+      <button class="btn primary" id="nextBtn">Next part</button>
+    </span>
+    <span class="nav-hint" id="navHint" aria-live="polite"></span>
+  </div>
+</main>
+
+<!-- ================= TEACHER SCREEN ================= -->
+<main class="wrap" id="teacher" hidden>
+  <section id="t-setup">
+    <div class="hero">
+      <h1>Time and Motion Revision</h1>
+      <p class="muted">Teacher screen. Start a session for your class, share the student link, and watch results arrive live on this screen.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Start a class</h2><p class="muted">Type your class, then press Start.</p></div>
+      <form class="form" id="tForm" autocomplete="off">
+        <div class="field"><label for="tcl">Class</label><input id="tcl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
+      </form>
+      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class. Results pass through Firebase and are deleted as soon as they arrive.</p>
+      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 14 days.</p>
+      <div class="nav"><span></span><button class="btn primary" id="tStart" disabled>Start</button></div>
+    </div>
+  </section>
+
+  <section id="t-live" hidden style="display:grid;gap:18px">
+    <div class="panel no-print">
+      <div class="panel-head"><span class="eyebrow">Student link</span><h2 id="tLinkTitle">Share this link with your class</h2>
+        <p class="muted">Display this link or paste it into Teams, Connect or OneNote. Keep this tab open during the lesson.</p></div>
+      <div class="link-row">
+        <input id="linkOut" readonly aria-label="Student link">
+        <button class="btn primary" id="copyBtn" type="button">Copy</button>
+        <span class="copy-msg" id="copyMsg" role="status"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="print-title" id="printTitle"></div>
+      <div class="res-head no-print">
+        <h2 id="tResTitle">Live results</h2>
+        <span class="counts" id="counts">0 joined · 0 finished</span>
+        <span class="conn wait" id="conn" role="status"><span class="dot"></span><span id="connText">Connecting…</span></span>
+      </div>
+      <div class="res-wrap"><table class="res" id="resTable"></table></div>
+      <p class="empty no-print" id="emptyMsg">No students yet. Their names appear here as soon as they press Start.</p>
+      <div class="actions no-print">
+        <button class="btn" id="dlBtn" type="button">Download results</button>
+        <button class="btn" id="printBtn" type="button">Print</button>
+        <button class="btn danger" id="clearBtn" type="button">Clear</button>
+        <button class="btn" id="newRoomBtn" type="button" hidden>Start with a new room code</button>
+      </div>
+      <div class="confirm no-print" id="clearConfirm" hidden>
+        <span>Clear all results for this class? This cannot be undone. Download them first if you need them.</span>
+        <button class="btn danger solid" id="clearYes" type="button">Yes, clear</button>
+        <button class="btn" id="clearNo" type="button">Cancel</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- Settings ---------- */
+const TASK_SLUG = "time-and-motion-revision"; // also the GitHub repository name
+const TASK_TITLE = "Time and Motion Revision";
+const SUGGESTED_MINUTES = 40;
+const PART_NAMES = ["Units", "Time forms", "12/24-hour", "Timetables", "Tide & sun", "Scales", "Scales+", "Routes", "Speed", "D–T graphs", "D–T graphs+", "Avg speed"];
+
+/* ---------- Which page: no room code = teacher screen; ?room=… = student page ---------- */
+const params = new URLSearchParams(location.search);
+const ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+const LINK_CLASS = (params.get("class") || "").trim().slice(0, 20);
+const MODE = ROOM ? "student" : "teacher";
+const $ = id => document.getElementById(id);
+
+/* ---------- Saved in this browser only (wrapped so blocked storage never breaks the page) ---------- */
+const store = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+// Results stay on this laptop until Clear, or for 14 days after the class started.
+const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
+function purgeExpired() {
+  let removedCurrent = false;
+  try {
+    const now = Date.now(), cur = store.get(TASK_SLUG + ":current-room");
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith(TASK_SLUG + ":room:")) {
+        const v = store.get(k);
+        if (!v || typeof v.created !== "number" || now - v.created > KEEP_MS) {
+          localStorage.removeItem(k);
+          if (MODE === "teacher") tFbDel(v && v.room ? v.room : k.split(":").pop());
+          if (v && v.room === cur) removedCurrent = true;
+        }
+      } else if (k.startsWith(TASK_SLUG + ":outbox:")) {
+        const v = store.get(k);
+        if (!v || typeof v.savedAt !== "number" || now - v.savedAt > KEEP_MS) localStorage.removeItem(k);
+      }
+    });
+    if (cur && !store.get(TASK_SLUG + ":room:" + cur)) localStorage.removeItem(TASK_SLUG + ":current-room");
+  } catch (e) {}
+  return removedCurrent;
+}
+// Live connection: Firebase Realtime Database over plain HTTPS, so it works across the staff and student wireless networks.
+// Students post their results; the teacher's screen reads them and deletes each one as soon as it arrives.
+const FB = { key: "AIzaSyB6j84RQmvP6kDgtduqy1A6cVq-6mCDUVI", db: "https://dw-maths-live-default-rtdb.asia-southeast1.firebasedatabase.app", path: "tmr" };
+const AUTH_URL = "https://identitytoolkit.googleapis.com/v1/", TOKEN_URL = "https://securetoken.googleapis.com/v1/";
+function fbUrl(p, tok) { return FB.db + "/" + FB.path + "/" + p + ".json" + (tok ? "?auth=" + encodeURIComponent(tok) : ""); }
+async function fbReq(method, p, body, tok) {
+  const o = { method, cache: "no-store" }; if (body !== undefined) o.body = JSON.stringify(body);
+  const r = await fetch(fbUrl(p, tok), o);
+  if (!r.ok) { const e = new Error("fb " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+function fbMsg(d) { const p = JSON.stringify(d); return p.length < 5900 ? { p, t: Date.now() } : null; }
+const liveLibReady = () => true;
+const ID_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
+function uid(n) { const r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 1e9); } let s = ""; for (let i = 0; i < n; i++) s += ID_ABC[r[i] % ID_ABC.length]; return s; }
+
+/* =====================================================================
+   TEACHER SCREEN
+   ===================================================================== */
+const CUR_KEY = TASK_SLUG + ":current-room";
+const roomKey = r => TASK_SLUG + ":room:" + r;
+let TS = null;                 // { room, cls, created, rows: { key: row } }
+let tRetry = 0, tTimer = null;
+
+function newRoomCode() {
+  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+  let s = "";
+  const r = new Uint32Array(6);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  for (let i = 0; i < 6; i++) s += A[r[i] % A.length];
+  return s;
+}
+function saveTS() { if (!TS) return; store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); }
+const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
+const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
+const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
+const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+
+function studentLink() {
+  const base = (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split(/[?#]/)[0]);
+  return base + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls);
+}
+
+function teacherInit() {
+  $("teacher").hidden = false;
+  if (purgeExpired()) $("expiredMsg").hidden = false;
+  tFbDelRun();
+  setInterval(() => { if (TS && typeof TS.created === "number" && Date.now() - TS.created > KEEP_MS) { endClass(); $("expiredMsg").hidden = false; } }, 60 * 1000);
+  const cur = store.get(CUR_KEY);
+  const saved = cur ? store.get(roomKey(cur)) : null;
+  if (saved && saved.room && saved.rows) { TS = saved; showLive(); } else showSetup();
+}
+function showSetup() {
+  $("t-setup").hidden = false; $("t-live").hidden = true;
+  $("tcl").value = ""; $("tStart").disabled = true;
+}
+$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
+$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
+$("tStart").addEventListener("click", () => {
+  const cls = $("tcl").value.trim().slice(0, 20);
+  if (!cls) return;
+  TS = { room: newRoomCode(), cls, created: Date.now(), rows: {} };
+  $("expiredMsg").hidden = true;
+  saveTS(); showLive();
+});
+function showLive() {
+  $("t-setup").hidden = true; $("t-live").hidden = false;
+  $("linkOut").value = studentLink();
+  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
+  $("tResTitle").textContent = "Live results · " + TS.cls;
+  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
+  $("newRoomBtn").hidden = true;
+  renderTable();
+  startTeacherLive();
+}
+$("copyBtn").addEventListener("click", () => {
+  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
+  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+});
+
+function setConn(state, text) {
+  const c = $("conn");
+  c.className = "conn " + ({ live: "live", wait: "wait", bad: "bad" }[state] || "wait");
+  $("connText").textContent = text;
+}
+// This laptop signs in to Firebase anonymously (no account needed) so only it can read and delete its class's results.
+const T_AUTH = TASK_SLUG + ":fb-auth", T_DEL = TASK_SLUG + ":fb-del";
+let tTok = null, tTokExp = 0, tES = null;
+async function tAuth() {
+  if (tTok && Date.now() < tTokExp - 300000) return tTok;
+  const a = store.get(T_AUTH);
+  if (a && a.rt) {
+    const r = await fetch(TOKEN_URL + "token?key=" + FB.key, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(a.rt) });
+    if (r.ok) { const j = await r.json(); tTok = j.id_token; tTokExp = Date.now() + (Number(j.expires_in) || 3600) * 1000; if (j.refresh_token && j.refresh_token !== a.rt) { a.rt = j.refresh_token; store.set(T_AUTH, a); } return tTok; }
+    if (r.status >= 500) throw new Error("auth " + r.status);
+  }
+  const r = await fetch(AUTH_URL + "accounts:signUp?key=" + FB.key, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) throw new Error("auth " + r.status);
+  const j = await r.json(); store.set(T_AUTH, { rt: j.refreshToken, uid: j.localId });
+  tTok = j.idToken; tTokExp = Date.now() + (Number(j.expiresIn) || 3600) * 1000; return tTok;
+}
+function teacherBackoff() { return Math.min(30000, 2000 * 2 ** Math.min(tRetry, 4)); }
+function tStop() { clearTimeout(tTimer); if (tES) { try { tES.close(); } catch (e) {} tES = null; } }
+function tReply(room, dev, x) { const m = fbMsg(x); if (!m) return; tAuth().then(tok => fbReq("POST", room + "/out/" + dev, m, tok)).catch(() => {}); }
+const tSeen = {};
+function tHandle(room, key, msg) {
+  if (!msg || !TS || TS.room !== room || tSeen[key]) return;
+  tSeen[key] = 1;
+  let d = null; try { d = JSON.parse(msg.p); } catch (e) {}
+  const dev = d && typeof d.device === "string" && /^[A-Z2-9]{10}$/.test(d.device) ? d.device : null;
+  if (d && dev) onStudentData({ send: x => tReply(room, dev, x) }, d);
+  tAuth().then(tok => fbReq("DELETE", room + "/in/" + key, undefined, tok)).catch(() => { delete tSeen[key]; });
+}
+function tOnEv(es, room, e) {
+  if (es !== tES) return;
+  let v; try { v = JSON.parse(e.data); } catch (x) { return; }
+  if (!v) return;
+  const parts = String(v.path || "/").split("/").filter(Boolean);
+  if (!parts.length) { if (v.data && typeof v.data === "object") for (const k of Object.keys(v.data)) tHandle(room, k, v.data[k]); }
+  else if (parts.length === 1 && e.type === "put" && v.data && typeof v.data === "object") tHandle(room, parts[0], v.data);
+}
+const OFF_MSG = "Can't reach Firebase. Check the internet connection. Trying again…";
+async function startTeacherLive() {
+  tStop(); if (!tRetry) setConn("wait", "Connecting…"); // while retrying, keep showing the red message
+  if (!TS) return;
+  const room = TS.room;
+  try {
+    const tok = await tAuth();
+    if (!TS || TS.room !== room) return;
+    const a = store.get(T_AUTH) || {};
+    try { await fbReq("PUT", room + "/owner", a.uid, tok); }
+    catch (e) { if (e.status === 401 || e.status === 403) { setConn("bad", "This class's link belongs to another browser or laptop. Press 'Start with a new room code' to make a new link."); $("newRoomBtn").hidden = false; return; } throw e; }
+    if (!TS || TS.room !== room) return;
+    $("newRoomBtn").hidden = true;
+    const es = new EventSource(fbUrl(room + "/in", tok)); tES = es;
+    es.addEventListener("open", () => { if (es !== tES) return; tRetry = 0; setConn("live", "Live: students can join"); });
+    es.addEventListener("put", e => tOnEv(es, room, e)); es.addEventListener("patch", e => tOnEv(es, room, e));
+    const again = d => { if (es !== tES) return; tStop(); setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, d); };
+    es.addEventListener("auth_revoked", () => { tTok = null; again(500); });
+    es.addEventListener("cancel", () => { tTok = null; again(3000); });
+    es.onerror = () => again(teacherBackoff(tRetry++));
+    tTimer = setTimeout(() => { if (es === tES) { tTok = null; startTeacherLive(); } }, Math.max(60000, tTokExp - Date.now() - 360000));
+  } catch (e) {
+    if (!TS || TS.room !== room) return;
+    setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, teacherBackoff(tRetry++));
+  }
+}
+window.addEventListener("online", () => { if (MODE === "teacher" && TS && !tES) { tRetry = 0; startTeacherLive(); } });
+// Remove a class from Firebase (Clear, new room code, or 14-day removal); retried later if offline.
+function tFbDel(room) { if (!room || !/^[A-Z2-9]{6}$/.test(room)) return; const L = store.get(T_DEL) || []; if (L.indexOf(room) < 0) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
+async function tFbDelRun() {
+  const L = store.get(T_DEL) || []; if (!L.length) return;
+  let tok; try { tok = await tAuth(); } catch (e) { return; }
+  const done = room => { const M = (store.get(T_DEL) || []).filter(x => x !== room); if (M.length) store.set(T_DEL, M); else store.del(T_DEL); };
+  for (const room of L.slice()) { try { await fbReq("DELETE", room, undefined, tok); done(room); } catch (e) { if (e.status === 401 || e.status === 403) done(room); } }
+}
+
+$("newRoomBtn").addEventListener("click", () => {
+  if (!TS) return;
+  const old = TS.room;
+  TS.room = newRoomCode();
+  store.del(roomKey(old)); saveTS(); tFbDel(old);
+  tRetry = 0; showLive();
+});
+
+function onStudentData(conn, d) {
+  if (!d || d.type !== "progress" || !TS) return;
+  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
+  if (!name) return;
+  // One row per student, matched by first name on any device (capitals and extra spaces ignored).
+  // Each retake replaces the scores with the newest attempt; Attempts counts how many they have started.
+  const key = nameKey(name);
+  const now = Date.now();
+  const att = String(d.id || "").slice(0, 40);
+  const started = typeof d.startedAt === "number" ? d.startedAt : now;
+  const blank = () => ({ parts: PART_NAMES.map(() => null), overall: null, finished: false, endedEarly: false, submittedAt: null });
+  let row = TS.rows[key];
+  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
+  if (!Array.isArray(row.seen)) row.seen = [];
+  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts = (row.attempts || 0) + 1; }
+  if (att !== row.attempt) {
+    if (row.attempt && started < row.attemptStart) { try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {} saveTS(); renderTable(); return; } // an older attempt: counted, but its scores are not shown
+    Object.assign(row, blank(), { attempt: att, attemptStart: started });
+  }
+  row.name = name;
+  (Array.isArray(d.parts) ? d.parts : []).slice(0, PART_NAMES.length).forEach((v, i) => { if (typeof v === "number" && v >= 0 && v <= 1) row.parts[i] = v; });
+  if (typeof d.overall === "number" && d.overall >= 0 && d.overall <= 1) row.overall = d.overall;
+  if (d.finished && d.endedEarly) row.endedEarly = true;
+  if (d.finished) { row.finished = true; if (!row.submittedAt) row.submittedAt = typeof d.submittedAt === "number" ? d.submittedAt : now; }
+  row.updated = now;
+  saveTS(); renderTable();
+  try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {}
+}
+
+// Sortable columns: 0 Name, 1-12 parts, 13 Overall, 14 Status, 15 Attempts, 16 Submitted.
+// First click ascending, next click descending, and so on. Blanks always go to the bottom.
+function sortKey(r, col) {
+  if (col === 0) return r.name.toLowerCase();
+  const NPT = PART_NAMES.length;
+  if (col >= 1 && col <= NPT) return pctNum(r.parts[col - 1]);
+  if (col === NPT + 1) return pctNum(r.overall);
+  if (col === NPT + 2) return r.finished ? (r.endedEarly ? 1 : 2) : 0;
+  if (col === NPT + 3) return r.attempts || 1;
+  if (col === NPT + 4) return r.submittedAt || null;
+  return null;
+}
+function sortedRows() {
+  const rows = Object.values(TS.rows).sort((a, b) => a.joined - b.joined);
+  const s = TS.sort;
+  if (!s || typeof s.col !== "number") return rows;
+  const dir = s.dir === "desc" ? -1 : 1;
+  return rows.map((r, i) => ({ r, i, k: sortKey(r, s.col) })).sort((a, b) => {
+    const an = a.k === null || a.k === undefined, bn = b.k === null || b.k === undefined;
+    if (an || bn) return an && bn ? a.i - b.i : an ? 1 : -1;
+    const c = typeof a.k === "string" ? a.k.localeCompare(b.k) : a.k - b.k;
+    return c ? c * dir : a.i - b.i;
+  }).map(x => x.r);
+}
+function sortBy(col) {
+  const s = TS.sort;
+  TS.sort = { col, dir: s && s.col === col && s.dir === "asc" ? "desc" : "asc" };
+  saveTS(); renderTable();
+  const b = document.querySelector('#resTable th button[data-col="' + col + '"]'); if (b) b.focus();
+}
+function sortTh(label, col, cls) {
+  const s = TS.sort, on = s && s.col === col;
+  const btn = el("button", { type: "button", class: "sortbtn", "data-col": String(col), title: "Sort by " + label }, [
+    el("span", { text: label }), el("span", { class: "arrow" + (on ? " on" : ""), "aria-hidden": "true", text: on ? (s.dir === "desc" ? "▼" : "▲") : "↕" })]);
+  btn.addEventListener("click", () => sortBy(col));
+  const th = el("th", cls ? { class: cls } : {}, [btn]);
+  th.setAttribute("aria-sort", on ? (s.dir === "desc" ? "descending" : "ascending") : "none");
+  return th;
+}
+
+function renderTable() {
+  const t = $("resTable"); t.replaceChildren();
+  const rows = sortedRows();
+  const head = el("tr", {}, [sortTh("Name", 0)]);
+  PART_NAMES.forEach((n, i) => head.appendChild(sortTh((i + 1) + " " + n, i + 1, "pc")));
+  const NPT = PART_NAMES.length;
+  head.append(sortTh("Overall", NPT + 1, "pc"), sortTh("Status", NPT + 2), sortTh("Attempts", NPT + 3, "pc"), sortTh("Submitted", NPT + 4));
+  t.appendChild(el("thead", {}, [head]));
+  const body = el("tbody");
+  rows.forEach(r => {
+    const tr = el("tr", {}, [el("td", { class: "name", text: r.name })]);
+    const nd = r.finished && r.endedEarly; // ended early: parts never checked are "not done"
+    r.parts.forEach(v => { const p = pctNum(v); tr.appendChild(el("td", { class: "pc " + (p === null && nd ? "nd" : band(p)), text: p === null ? (nd ? "not done" : "") : p + "%" })); });
+    const o = pctNum(r.overall);
+    tr.appendChild(el("td", { class: "pc " + (o === null && nd ? "nd" : band(o)), text: o === null ? (nd ? "not done" : "") : o + "%" }));
+    tr.appendChild(el("td", { class: "status" + (nd ? " ended" : r.finished ? " fin" : ""), text: nd ? "Ended early" : r.finished ? "✓ finished" : "in progress" }));
+    tr.appendChild(el("td", { class: "att", text: String(r.attempts || 1) }));
+    tr.appendChild(el("td", { text: r.submittedAt ? timeStr(r.submittedAt) : "" }));
+    body.appendChild(tr);
+  });
+  t.appendChild(body);
+  const fin = rows.filter(r => r.finished).length;
+  $("counts").textContent = rows.length + " joined · " + fin + " finished";
+  $("emptyMsg").hidden = rows.length > 0;
+}
+
+$("dlBtn").addEventListener("click", () => {
+  const rows = sortedRows();
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Attempts", "Time submitted"]);
+  const lines = [header.map(q).join(",")];
+  rows.forEach(r => {
+    const nd = r.finished && r.endedEarly;
+    const cells = [r.name, TS.cls].concat(r.parts.map(v => { const p = pctNum(v); return p === null ? (nd ? "not done" : "") : p; }));
+    const o = pctNum(r.overall);
+    cells.push(o === null ? (nd ? "not done" : "") : o, nd ? "Ended early" : r.finished ? "finished" : "in progress", r.attempts || 1, r.submittedAt ? timeStr(r.submittedAt) : "");
+    lines.push(cells.map(q).join(","));
+  });
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: TASK_TITLE + " - " + TS.cls.replace(/[\\/:*?"<>|]/g, "-") + " - " + dateStr(Date.now()) + ".csv" });
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+$("printBtn").addEventListener("click", () => window.print());
+$("clearBtn").addEventListener("click", () => { $("clearConfirm").hidden = false; $("clearYes").focus(); });
+$("clearNo").addEventListener("click", () => { $("clearConfirm").hidden = true; });
+$("clearYes").addEventListener("click", () => { endClass(); });
+function endClass() {
+  $("clearConfirm").hidden = true;
+  tStop();
+  if (TS) { store.del(roomKey(TS.room)); tFbDel(TS.room); }
+  store.del(CUR_KEY); TS = null;
+  showSetup();
+}
+
+/* =====================================================================
+   STUDENT PAGE (the task)
+   ===================================================================== */
+/* ---------- Helpers ---------- */
+const MINUS = "−";
+function el(tag, attrs = {}, kids = []) {
+  const e = tag.startsWith("svg:") ? document.createElementNS("http://www.w3.org/2000/svg", tag.slice(4)) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v; else e.setAttribute(k, v);
+  }
+  kids.filter(Boolean).forEach(k => e.appendChild(k)); return e;
+}
+function fbBox(html) { return el("div", { class: "fb", html: '<div><b class="fb-h">Not quite.</b> ' + html + "</div>" }); }
+function setMark(qEl, score, max) {
+  qEl.classList.remove("ok", "bad", "part");
+  qEl.classList.add(score === max ? "ok" : score === 0 ? "bad" : "part");
+  qEl.querySelector(".q-mark").textContent = score + " / " + max;
+}
+const snap = (v, s) => Math.round(v / s) * s;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const near = (a, b) => Math.abs(a - b) < 1e-6;
+const fmt = v => { let r = Math.round(v * 100) / 100; if (r === 0) r = 0; return String(r).replace("-", MINUS); };
+function num(s) {
+  s = String(s || "").trim().replace(/\s+/g, "").replace(/,/g, "").replace(/^\$/, "").replace(/[−–—]/g, "-");
+  if (!/^-?\d*\.?\d+$/.test(s)) return null;
+  return +s;
+}
+const numOK = (s, t, tol) => { const v = num(s); return v !== null && Math.abs(v - t) <= (tol || 1e-9); };
+// Clock times. Returns minutes after midnight, or null.
+function parseTime(s, mode) {
+  s = String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const m12 = s.match(/^(\d{1,2})(?:[:.](\d{2}))? ?([ap])\.? ?m\.?$/);
+  if (m12 && mode !== "24") {
+    const h = +m12[1], mi = +(m12[2] || 0);
+    if (h < 1 || h > 12 || mi > 59) return null;
+    return (h % 12) * 60 + mi + (m12[3] === "p" ? 720 : 0);
+  }
+  const m24 = s.replace(/ ?(h|hrs|hours)$/, "").match(/^(\d{1,2})[:.]?(\d{2})$/);
+  if (m24 && mode !== "12") {
+    const h = +m24[1], mi = +m24[2];
+    if (h > 23 || mi > 59) return null;
+    return h * 60 + mi;
+  }
+  return null;
+}
+const t24 = m => String(Math.floor(m / 60)).padStart(2, "0") + String(m % 60).padStart(2, "0");
+const tfmt = v => { let h = Math.floor(v + 1e-9), m = Math.round((v - h) * 60); if (m === 60) { h++; m = 0; } return (((h + 11) % 12) + 1) + ":" + String(m).padStart(2, "0"); };
+const LT = k => `<span class="ql">${"abcdefgh"[k]})</span>`;
+const U = t => el("span", { class: "unit", text: t });
+
+/* ---------- State ---------- */
+let endedEarly = false;
+let started = false, submitted = false, startTime = 0, endTime = 0;
+const checked = {};
+const isLocked = p => submitted || !!checked[p];
+const Q = [];
+const reg = item => (Q.push(item), item);
+let qn = 0;
+function qBlock(host, text, tag) {
+  const n = ++qn;
+  const q = el("div", { class: "q", html: `<div class="q-top"><span class="q-num">${n}</span><span>${text}</span>${tag ? `<span class="q-tag">${tag}</span>` : ""}<span class="q-mark"></span></div>` });
+  host.appendChild(q); return q;
+}
+function group(p, qEl, items) {
+  reg({ part: p, max: 0, mark: () => 0, answered: () => true,
+    annotate() { setMark(qEl, items.reduce((t, i) => t + i.mark(), 0), items.reduce((t, i) => t + i.max, 0)); } });
+}
+function afterItems(p, items, host, htmlFn) {
+  reg({ part: p, max: 0, mark: () => 0, answered: () => true,
+    annotate() { if (items.some(i => i.mark() < i.max)) host.appendChild(fbBox(htmlFn())); } });
+}
+function recap(panel, html) { panel.appendChild(el("div", { class: "recap", html: '<span class="eyebrow">Quick recap</span>' + html })); }
+function hint(host, html) {
+  const t = el("p", { class: "tip", html, hidden: "" });
+  const b = el("button", { class: "small-btn hint-btn", type: "button", text: "Show hint" });
+  b.addEventListener("click", () => { t.hidden = !t.hidden; b.textContent = t.hidden ? "Show hint" : "Hide hint"; });
+  host.append(b, t);
+}
+// A question line: text, then a row of inputs.
+function ask(host, html, kids) {
+  const w = el("div", { class: "qa" });
+  if (html) w.appendChild(el("div", { class: "qa-text", html }));
+  if (kids && kids.length) w.appendChild(el("div", { class: "qa-row" }, kids));
+  host.appendChild(w); return w;
+}
+// Text and inputs on one line.
+function inline(host, html, kids) {
+  const w = el("div", { class: "qa" }, [el("div", { class: "qa-row" }, [el("span", { class: "qa-text", html }), ...kids])]);
+  host.appendChild(w); return w;
+}
+function qlist(q) { const l = el("div", { class: "qlist" }); q.appendChild(l); return l; }
+function dataTable(caption, head, rows) {
+  const t = el("table", { class: "data" });
+  if (caption) t.appendChild(el("caption", { text: caption }));
+  t.appendChild(el("tr", {}, head.map(h => el("th", { text: h }))));
+  rows.forEach(r => t.appendChild(el("tr", {}, r.map(c => el("td", { text: c })))));
+  return el("div", { class: "tw-wrap" }, [t]);
+}
+
+/* ---------- Inputs and marking ---------- */
+function choice(p, host, opts, ans) {
+  let v = null;
+  const box = el("div", { class: "chips" });
+  const btns = opts.map(o => {
+    const b = el("button", { type: "button", class: "chip", "aria-pressed": "false", text: o });
+    b.addEventListener("click", () => { if (isLocked(p)) return; v = o; btns.forEach(([bb, vv]) => bb.setAttribute("aria-pressed", vv === v)); });
+    box.appendChild(b); return [b, o];
+  });
+  host.appendChild(box);
+  return { box, ok: () => v === ans, answered: () => v !== null,
+    annotate() { btns.forEach(([b, val]) => { if (val === ans) b.classList.add("should"); else if (val === v) b.classList.add("wrong"); }); } };
+}
+function choiceItem(p, host, opts, ans, fbHost, fbHtml) {
+  const c = choice(p, host, opts, ans);
+  return reg({ part: p, max: 1, mark: () => c.ok() ? 1 : 0, answered: c.answered, blanks: () => c.answered() ? [] : [c.box],
+    annotate(s) { c.annotate(); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+function multiItem(p, host, opts, answers, fbHost, fbHtml) {
+  const sel = new Set();
+  const box = el("div", { class: "chips" });
+  const btns = opts.map(o => {
+    const b = el("button", { type: "button", class: "chip", "aria-pressed": "false", text: o });
+    b.addEventListener("click", () => { if (isLocked(p)) return; sel.has(o) ? sel.delete(o) : sel.add(o); b.setAttribute("aria-pressed", sel.has(o)); });
+    box.appendChild(b); return [b, o];
+  });
+  host.appendChild(box);
+  const ok = () => sel.size === answers.length && answers.every(a => sel.has(a));
+  return reg({ part: p, max: 1, mark: () => ok() ? 1 : 0, answered: () => sel.size > 0, blanks: () => sel.size ? [] : [box],
+    annotate(s) { btns.forEach(([b, o]) => { if (answers.includes(o)) b.classList.add("should"); else if (sel.has(o)) b.classList.add("wrong"); }); if (!s && fbHost && fbHtml) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+function numInput(label, cls) { return el("input", { class: "box" + (cls ? " " + cls : ""), inputmode: "decimal", autocomplete: "off", "aria-label": label }); }
+function numItem(p, input, target, fbHost, fbHtml, tol) {
+  return reg({ part: p, max: 1, mark: () => numOK(input.value, target, tol) ? 1 : 0, answered: () => input.value.trim() !== "", blanks: () => input.value.trim() ? [] : [input],
+    annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+function timeInput(label, mode) {
+  return el("input", { class: "box time", inputmode: "text", autocomplete: "off", "aria-label": label, placeholder: mode === "24" ? "e.g. 1640" : "e.g. 4:40 pm" });
+}
+function timeItem(p, input, target, mode, fbHost, fbHtml) {
+  return reg({ part: p, max: 1, mark: () => parseTime(input.value, mode) === target ? 1 : 0, answered: () => input.value.trim() !== "", blanks: () => input.value.trim() ? [] : [input],
+    annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+// Hours and minutes boxes. A blank box counts as 0 once the other box is filled.
+function durInputs(label) { return [numInput(label + ", hours"), numInput(label + ", minutes")]; }
+const durKids = ([h, m]) => [h, U("h"), m, U("min")];
+function durItem(p, [h, m], target, fbHost, fbHtml) {
+  const val = () => {
+    const hv = h.value.trim() === "" ? 0 : num(h.value), mv = m.value.trim() === "" ? 0 : num(m.value);
+    if (hv === null || mv === null || !Number.isInteger(hv) || mv < 0 || mv >= 60) return null;
+    return hv * 60 + mv;
+  };
+  return reg({ part: p, max: 1, mark: () => val() !== null && Math.abs(val() - target) < 1e-9 ? 1 : 0,
+    answered: () => h.value.trim() !== "" || m.value.trim() !== "",
+    blanks: () => h.value.trim() !== "" || m.value.trim() !== "" ? [] : [h, m],
+    annotate(s) { [h, m].forEach(i => i.classList.add(s ? "okc" : "badc")); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+
+/* ---------- Graphs ---------- */
+function chart(o) {
+  const W = o.w || 440, H = o.h || 320, L = 52, R = 14, T = 14, B = 48;
+  const pw = W - L - R, ph = H - T - B;
+  const sx = x => L + (x - o.xmin) / (o.xmax - o.xmin) * pw;
+  const sy = y => T + ph - (y - o.ymin) / (o.ymax - o.ymin) * ph;
+  const svg = el("svg:svg", { viewBox: `0 0 ${W} ${H}`, class: "plot" + (o.tap ? " tap" : ""), role: "img", "aria-label": o.aria || "Graph" });
+  svg.appendChild(el("svg:rect", { x: L, y: T, width: pw, height: ph, class: "pbg" }));
+  const nx = Math.round((o.xmax - o.xmin) / o.xstep), ny = Math.round((o.ymax - o.ymin) / o.ystep);
+  const xf = o.xfmt || fmt;
+  for (let i = 0; i <= nx; i++) { const x = sx(o.xmin + i * o.xstep); svg.appendChild(el("svg:line", { x1: x, y1: T, x2: x, y2: T + ph, class: "gl" })); }
+  for (let j = 0; j <= ny; j++) { const y = sy(o.ymin + j * o.ystep); svg.appendChild(el("svg:line", { x1: L, y1: y, x2: L + pw, y2: y, class: "gl" })); }
+  for (let i = 0; i <= nx; i++) if (i % (o.xlabEvery || 1) === 0) { const v = o.xmin + i * o.xstep; svg.appendChild(el("svg:text", { x: sx(v), y: T + ph + 17, class: "tk", "text-anchor": "middle", text: xf(v) })); }
+  for (let j = 0; j <= ny; j++) if (j % (o.ylabEvery || 1) === 0) { const v = o.ymin + j * o.ystep; svg.appendChild(el("svg:text", { x: L - 6, y: sy(v) + 4, class: "tk", "text-anchor": "end", text: fmt(v) })); }
+  svg.appendChild(el("svg:line", { x1: L, y1: T + ph, x2: L + pw, y2: T + ph, class: "ax" }));
+  svg.appendChild(el("svg:line", { x1: L, y1: T, x2: L, y2: T + ph, class: "ax" }));
+  if (o.xtitle) svg.appendChild(el("svg:text", { x: L + pw / 2, y: H - 8, class: "tt", "text-anchor": "middle", text: o.xtitle }));
+  if (o.ytitle) svg.appendChild(el("svg:text", { x: 14, y: T + ph / 2, class: "tt", "text-anchor": "middle", transform: `rotate(-90 14 ${T + ph / 2})`, text: o.ytitle }));
+  const lines = el("svg:g"), pts = el("svg:g"), over = el("svg:g");
+  svg.append(lines, pts, over);
+  const C = {
+    svg, sx, sy, lines, pts, over, o,
+    inv(cx, cy) {
+      const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy;
+      const q = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if (q.x < L - 14 || q.x > L + pw + 14 || q.y < T - 14 || q.y > T + ph + 14) return null;
+      return { x: o.xmin + (q.x - L) / pw * (o.xmax - o.xmin), y: o.ymin + (T + ph - q.y) / ph * (o.ymax - o.ymin) };
+    },
+    dot(g, x, y, cls, r) { g.appendChild(el("svg:circle", { cx: sx(x), cy: sy(y), r: r || 5.5, class: cls })); },
+    path(g, P, cls) { g.appendChild(el("svg:polyline", { points: P.map(([x, y]) => sx(x) + "," + sy(y)).join(" "), class: cls || "path" })); },
+    snapped(d, stx, sty) { return [clamp(snap(d.x, stx), o.xmin, o.xmax), clamp(snap(d.y, sty), o.ymin, o.ymax)]; }
+  };
+  if (o.tap) svg.addEventListener("click", e => { const d = C.inv(e.clientX, e.clientY); if (d) o.tap(d); });
+  return C;
+}
+function plotWidget(p, host, cfg) {
+  const st = { pts: [], marked: false };
+  let msg = "";
+  const C = chart({ ...cfg.chart, tap: d => {
+    if (isLocked(p)) return;
+    msg = "";
+    const [x, y] = C.snapped(d, cfg.snapX, cfg.snapY);
+    if (cfg.given.some(g => near(g[0], x) && near(g[1], y))) { msg = "That point is already plotted."; render(); return; }
+    const i = st.pts.findIndex(q => near(q[0], x) && near(q[1], y));
+    if (i >= 0) st.pts.splice(i, 1);
+    else if (st.pts.length < cfg.target.length) st.pts.push([x, y]);
+    else msg = `You have plotted ${cfg.target.length} points. Tap one of your points to remove it.`;
+    render();
+  } });
+  const status = el("p", { class: "status", "aria-live": "polite" });
+  const clr = el("button", { class: "small-btn", type: "button", text: "Clear my points" });
+  clr.addEventListener("click", () => { if (isLocked(p)) return; st.pts = []; msg = ""; render(); });
+  const gbox = el("div", { class: "graph-box" }, [C.svg]);
+  host.append(el("div", { class: "toolbar" }, [clr]), gbox, status);
+  const isTarget = q => cfg.target.some(t => near(t[0], q[0]) && near(t[1], q[1]));
+  function render() {
+    C.pts.replaceChildren(); C.lines.replaceChildren();
+    if (st.marked) C.path(C.lines, [...cfg.given, ...cfg.target].sort((a, b) => a[0] - b[0]), "path");
+    cfg.given.forEach(([x, y]) => C.dot(C.pts, x, y, "pt given"));
+    st.pts.forEach(q => C.dot(C.pts, q[0], q[1], "pt" + (st.marked ? (isTarget(q) ? " okc" : " badc") : "")));
+    if (st.marked) cfg.target.filter(t => !st.pts.some(q => near(q[0], t[0]) && near(q[1], t[1]))).forEach(t => C.dot(C.pts, t[0], t[1], "ring", 9));
+    status.textContent = msg || `Points plotted: ${st.pts.length} of ${cfg.target.length}`;
+  }
+  render();
+  return reg({ part: p, max: cfg.target.length,
+    mark: () => st.pts.filter(isTarget).length,
+    answered: () => st.pts.length === cfg.target.length,
+    blanks: () => st.pts.length === cfg.target.length ? [] : [gbox],
+    annotate() {
+      st.marked = true; render();
+      if (st.pts.some(q => !isTarget(q))) host.appendChild(fbBox(cfg.ptFb + "<br>The dashed green circles show the correct positions."));
+    } });
+}
+
+/* ---------- Parts ---------- */
+const PARTS = [
+  { name: "Converting units", eyebrow: "Prior knowledge" },
+  { name: "Fractional, decimal and digital time", eyebrow: "Time" },
+  { name: "12-hour time, 24-hour time and intervals", eyebrow: "Time" },
+  { name: "Timetables and planning a trip", eyebrow: "Time" },
+  { name: "Tide, sunrise and moon charts", eyebrow: "Time" },
+  { name: "Scales: the basics", eyebrow: "Distance and length" },
+  { name: "Scales: harder problems", eyebrow: "Distance and length" },
+  { name: "Choosing a route", eyebrow: "Distance and length" },
+  { name: "Speed, distance and time", eyebrow: "Speed" },
+  { name: "Distance–time graphs: the basics", eyebrow: "Speed" },
+  { name: "Distance–time graphs: harder problems", eyebrow: "Speed" },
+  { name: "Average speed, costs and stopping", eyebrow: "Speed" }
+];
+function partPanel(p) {
+  const P = PARTS[p - 1];
+  qn = 0;
+  $("partsList").appendChild(el("li", { html: `${P.name} <span class="muted">· ${P.eyebrow}</span>` }));
+  const sec = el("section", { id: "s-" + p, class: "screen", hidden: "" });
+  const panel = el("div", { class: "panel" });
+  panel.appendChild(el("div", { class: "panel-head", html: `<span class="eyebrow">Part ${p} of ${PARTS.length} · ${P.eyebrow}</span><h2>${P.name}</h2>` }));
+  sec.appendChild(panel); $("partHost").appendChild(sec);
+  return panel;
+}
+function finishPanel(p, panel) {
+  panel.appendChild(el("div", { class: "part-result", id: "res-" + p, hidden: "" }));
+}
+
+/* ===== PART 1: converting units ===== */
+(() => {
+  const p = 1, panel = partPanel(p);
+  recap(panel, `<p><b>Length:</b> 1 km = 1000 m &nbsp;·&nbsp; 1 m = 100 cm &nbsp;·&nbsp; 1 cm = 10 mm</p>
+    <p><b>Time:</b> 1 min = 60 s &nbsp;·&nbsp; 1 h = 60 min &nbsp;·&nbsp; 1 day = 24 h &nbsp;·&nbsp; 1 week = 7 days &nbsp;·&nbsp; 1 year = 12 months</p>
+    <p>Changing to a <b>smaller</b> unit, <b>multiply</b> (you need more of them). Changing to a <b>bigger</b> unit, <b>divide</b>.</p>
+    <p class="eg">2.4 km = 2.4 × 1000 = 2400 m &nbsp;&nbsp;|&nbsp;&nbsp; 300 min = 300 ÷ 60 = 5 h</p>`);
+  const q1 = qBlock(panel, "Convert each length.", "Length");
+  const l1 = qlist(q1);
+  const i1 = [["3.5 km", "m", 3500, "Smaller unit, so multiply: 3.5 × 1000 = <b>3500 m</b>."],
+    ["420 cm", "m", 4.2, "Bigger unit, so divide: 420 ÷ 100 = <b>4.2 m</b>."],
+    ["2750 m", "km", 2.75, "Bigger unit, so divide: 2750 ÷ 1000 = <b>2.75 km</b>."]].map(([a, u, t, fb], k) => {
+    const inp = numInput(a + " in " + u, "wide");
+    return numItem(p, inp, t, inline(l1, LT(k) + a + " =", [inp, U(u)]), fb);
+  });
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Convert each time.", "Time");
+  const l2 = qlist(q2);
+  const i2 = [["9 min", "s", 540, "1 min = 60 s, so 9 × 60 = <b>540 s</b>."],
+    ["3 days", "h", 72, "1 day = 24 h, so 3 × 24 = <b>72 h</b>."],
+    ["98 days", "weeks", 14, "1 week = 7 days, so 98 ÷ 7 = <b>14 weeks</b>."]].map(([a, u, t, fb], k) => {
+    const inp = numInput(a + " in " + u, "wide");
+    return numItem(p, inp, t, inline(l2, LT(k) + a + " =", [inp, U(u)]), fb);
+  });
+  group(p, q2, i2);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 2: fractional, decimal and digital time ===== */
+(() => {
+  const p = 2, panel = partPanel(p);
+  recap(panel, `<p><b>Decimal hours → minutes:</b> multiply the decimal part by 60.</p>
+    <p><b>Minutes → decimal hours:</b> divide the minutes by 60.</p>
+    <p><b>Digital time</b> on a timer is h:min:s, so 1:20:00 means 1 hour 20 minutes.</p>
+    <p class="eg">2.4 h = 2 h + 0.4 × 60 min = 2 h 24 min &nbsp;&nbsp;|&nbsp;&nbsp; 45 min = 45 ÷ 60 = 0.75 h = ¾ h</p>`);
+  const q1 = qBlock(panel, "Write each time in hours and minutes.", "Decimal → h min");
+  const l1 = qlist(q1);
+  const i1 = [["3.25 h", 195, "0.25 × 60 = 15 min, so 3.25 h = <b>3 h 15 min</b>."],
+    ["2.6 h", 156, "0.6 × 60 = 36 min, so 2.6 h = <b>2 h 36 min</b>. (Not 2 h 6 min, and not 2 h 60 min.)"]].map(([a, t, fb], k) => {
+    const d = durInputs(a); return durItem(p, d, t, inline(l1, LT(k) + a + " =", durKids(d)), fb);
+  });
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Write each time as a decimal number of hours.", "h min → decimal");
+  const l2 = qlist(q2);
+  const i2 = [["1 h 45 min", 1.75, "45 ÷ 60 = 0.75, so 1 h 45 min = <b>1.75 h</b>."],
+    ["2 h 12 min", 2.2, "12 ÷ 60 = 0.2, so 2 h 12 min = <b>2.2 h</b>."]].map(([a, t, fb], k) => {
+    const inp = numInput(a + " in decimal hours", "wide"); return numItem(p, inp, t, inline(l2, LT(k) + a + " =", [inp, U("h")]), fb);
+  });
+  group(p, q2, i2);
+  const q3 = qBlock(panel, "Write <b>40 minutes</b> as a fraction of an hour, in simplest form.", "Tap to choose");
+  const fb3 = el("div");
+  const i3 = choiceItem(p, q3, ["4/10", "2/3", "2/5", "40/100"], "2/3", fb3, "There are 60 minutes in an hour, not 100. 40/60 simplifies to <b>2/3</b> (divide top and bottom by 20).");
+  q3.appendChild(fb3); group(p, q3, [i3]);
+  const q4 = qBlock(panel, "A digital timer reads <b>0:18:00</b>. What fraction of an hour is this, in simplest form?", "Tap to choose");
+  const fb4 = el("div");
+  const i4 = choiceItem(p, q4, ["18/100", "3/10", "1/3", "9/50"], "3/10", fb4, "0:18:00 is 18 minutes. 18/60 simplifies to <b>3/10</b> (divide top and bottom by 6).");
+  q4.appendChild(fb4); group(p, q4, [i4]);
+  const q5 = qBlock(panel, "Kai says 2.5 hours is 2 hours 50 minutes. Is he right?", "Spot the mistake");
+  const fb5 = el("div");
+  const i5 = choiceItem(p, q5, ["Yes, he is right.", "No. 0.5 h = 0.5 × 60 = 30 min, so it is 2 h 30 min.", "No. It is 2 h 5 min."],
+    "No. 0.5 h = 0.5 × 60 = 30 min, so it is 2 h 30 min.", fb5, "The decimal part is a part of an hour, not a number of minutes. 0.5 h is half an hour, which is <b>30 min</b>.");
+  q5.appendChild(fb5); group(p, q5, [i5]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 3: 12-hour, 24-hour time and intervals ===== */
+(() => {
+  const p = 3, panel = partPanel(p);
+  recap(panel, `<p><b>To 24-hour time:</b> am times keep the same hour, except 12 am becomes 00. For pm times, add 12 to the hour, except 12 pm stays 12.</p>
+    <p><b>Time intervals:</b> count on in steps. Go to the next whole hour, then count whole hours, then the extra minutes.</p>
+    <p class="eg">3:15 pm → 1515 &nbsp;|&nbsp; 12:40 am → 0040<br>9:35 am to 1:10 pm: 25 min + 3 h + 10 min = 3 h 35 min</p>`);
+  const q1 = qBlock(panel, "Write each time in 24-hour time.", "Convert");
+  const l1 = qlist(q1);
+  const i1 = [["3:50 pm", 950, "pm, so add 12 to the hour: 3 + 12 = 15. The answer is <b>1550</b>."],
+    ["12:15 am", 15, "12 am is just after midnight, so the hour becomes 00. The answer is <b>0015</b>."]].map(([a, t, fb], k) => {
+    const inp = timeInput(a + " in 24-hour time", "24"); return timeItem(p, inp, t, "24", inline(l1, LT(k) + a + " =", [inp]), fb);
+  });
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Write each time in 12-hour time, using am or pm.", "Convert");
+  const l2 = qlist(q2);
+  const i2 = [["1915", 1155, "19 is more than 12, so subtract 12: 19 − 12 = 7. The answer is <b>7:15 pm</b>."],
+    ["1205", 725, "12 in 24-hour time is midday, so the answer is <b>12:05 pm</b>."]].map(([a, t, fb], k) => {
+    const inp = timeInput(a + " in 12-hour time", "12"); return timeItem(p, inp, t, "12", inline(l2, LT(k) + a + " =", [inp]), fb);
+  });
+  group(p, q2, i2);
+  const q3 = qBlock(panel, "Find the time between each pair of times.", "Intervals");
+  const l3 = qlist(q3);
+  const i3 = [["8:40 am and 11:15 am", 155, "8:40 → 9:00 is 20 min. 9:00 → 11:00 is 2 h. 11:00 → 11:15 is 15 min. Total: <b>2 h 35 min</b>."],
+    ["10:20 pm Friday and 6:05 am Saturday", 465, "10:20 pm → midnight is 1 h 40 min. Midnight → 6:05 am is 6 h 5 min. Total: <b>7 h 45 min</b>."]].map(([a, t, fb], k) => {
+    const d = durInputs(a); return durItem(p, d, t, ask(l3, LT(k) + a, durKids(d)), fb);
+  });
+  group(p, q3, i3);
+  const q4 = qBlock(panel, "A movie starts at <b>2045</b> and runs for <b>2 h 25 min</b>. What time does it finish? Give a 24-hour time.", "Add on");
+  const t4 = timeInput("Finishing time", "24");
+  const i4 = timeItem(p, t4, 1390, "24", ask(q4, "", [U("Finishes at"), t4]), "2045 + 2 h = 2245. Then 2245 + 25 min = <b>2310</b>.");
+  group(p, q4, [i4]);
+  const q5 = qBlock(panel, "In November, Sydney is <b>3 hours ahead</b> of Perth. A flight leaves Perth at <b>11:50 am</b> Perth time and takes <b>4 h 20 min</b>. What is the local time in Sydney when it lands?", "Time zones");
+  const t5 = timeInput("Sydney landing time", "any");
+  const w5 = ask(q5, "", [U("Sydney time:"), t5]);
+  hint(w5, "First find the landing time in Perth time. Then add 3 hours.");
+  const i5 = timeItem(p, t5, 1150, "any", w5, "11:50 am + 4 h 20 min = 4:10 pm Perth time. Sydney is 3 hours ahead: 4:10 pm + 3 h = <b>7:10 pm</b> (1910).");
+  group(p, q5, [i5]);
+  const q6 = qBlock(panel, "Ruby starts work at <b>0815</b> and finishes at <b>1630</b>. She has a <b>30-minute</b> unpaid lunch break.", "In context");
+  const l6 = qlist(q6);
+  const d6 = durInputs("Time worked");
+  const w6a = ask(l6, LT(0) + "How long does she work?", durKids(d6));
+  const pay = numInput("Pay for the day", "wide");
+  const w6b = ask(l6, LT(1) + "She is paid <b>$26.40</b> per hour. How much does she earn for the day?", [U("$"), pay]);
+  hint(w6b, "Change your answer to a) into a decimal number of hours first.");
+  const i6 = [durItem(p, d6, 465, w6a, "0815 → 1630 is 8 h 15 min. Take off the 30-minute break: <b>7 h 45 min</b>."),
+    numItem(p, pay, 204.6, w6b, "7 h 45 min = 7.75 h (45 ÷ 60 = 0.75). Pay = 7.75 × $26.40 = <b>$204.60</b>.", 0.005)];
+  group(p, q6, i6);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 4: timetables ===== */
+(() => {
+  const p = 4, panel = partPanel(p);
+  recap(panel, `<p>Read <b>down a column</b> to follow one bus or train. Read <b>across a row</b> to see every service at one stop.</p>
+    <p>When you must <b>arrive by</b> a set time, <b>work backwards</b>: choose the last leg first, then pick the latest service before it that still leaves time to change.</p>`);
+  panel.appendChild(el("div", { class: "tables" }, [
+    dataTable("Bus Route 210 (weekdays)", ["Stop", "Bus 1", "Bus 2", "Bus 3", "Bus 4"], [
+      ["Kingsway Shops", "0710", "0740", "0810", "0840"], ["Library", "0718", "0748", "0818", "0848"],
+      ["College", "0729", "0759", "0829", "0859"], ["Hospital", "0741", "0811", "0841", "0911"],
+      ["Central Station", "0752", "0822", "0852", "0922"]]),
+    dataTable("Bayside Line train", ["Station", "T1", "T2", "T3", "T4"], [
+      ["Central Station", "0800", "0820", "0840", "0900"], ["Westbay", "0811", "0831", "0851", "0911"],
+      ["Harbour City", "0824", "0844", "0904", "0924"]])
+  ]));
+  panel.appendChild(el("p", { class: "tip", html: "<b>Island ferry:</b> leaves Harbour City at 0830, 0900, 0930 and 1000. The trip to Island Quay takes <b>25 minutes</b>." }));
+  const q1 = qBlock(panel, "How long does the bus take to travel from Kingsway Shops to Central Station?", "Read");
+  const n1 = numInput("Bus journey time");
+  const i1 = numItem(p, n1, 42, ask(q1, "", [n1, U("min")]), "Bus 1 leaves Kingsway Shops at 0710 and reaches Central Station at 0752: <b>42 minutes</b>. Every bus takes the same time.");
+  group(p, q1, [i1]);
+  const q2 = qBlock(panel, "Ava must be at the College by <b>8:15 am</b>. Which is the latest bus she can catch from Kingsway Shops?", "Tap to choose");
+  const fb2 = el("div");
+  const i2 = choiceItem(p, q2, ["0710", "0740", "0810", "0840"], "0740", fb2, "The 0740 bus reaches the College at 0759, in time. The 0810 bus gets there at 0829, which is too late. Answer: <b>0740</b>.");
+  q2.appendChild(fb2); group(p, q2, [i2]);
+  const q3 = qBlock(panel, "Leo catches the <b>0710</b> bus from Kingsway Shops to Central Station, then the first train to Harbour City. What is his total journey time?", "Two timetables");
+  const d3 = durInputs("Leo's journey time");
+  const i3 = durItem(p, d3, 74, ask(q3, "", durKids(d3)), "The bus reaches Central at 0752. The first train after that is T1 at 0800, which reaches Harbour City at 0824. 0710 → 0824 = <b>1 h 14 min</b>.");
+  group(p, q3, [i3]);
+  const q4 = qBlock(panel, "Maya lives near the <b>Library</b> and must be at <b>Island Quay by 9:40 am</b>. She needs at least <b>5 minutes</b> to change from the bus to the train, and at least <b>5 minutes</b> to change from the train to the ferry. Work backwards.", "Plan a route");
+  const l4 = qlist(q4);
+  const wa = ask(l4, LT(0) + "Which ferry must she catch?", []);
+  const ia = choiceItem(p, wa, ["0830", "0900", "0930"], "0900", wa, "The 0900 ferry arrives at 0925, in time. The 0930 ferry arrives at 0955, which is too late. She needs the <b>0900</b> ferry.");
+  const wb = ask(l4, LT(1) + "Which is the latest train she can catch from Central Station?", []);
+  hint(wb, "She must reach Harbour City at least 5 minutes before the ferry leaves.");
+  const ib = choiceItem(p, wb, ["0800", "0820", "0840"], "0820", wb, "She must reach Harbour City by 0855. The 0820 train arrives at 0844, in time. The 0840 train arrives at 0904, too late. Answer: <b>0820</b>.");
+  const wc = ask(l4, LT(2) + "Which is the latest bus she can catch from the Library?", []);
+  const ic = choiceItem(p, wc, ["0718", "0748", "0818"], "0718", wc, "She must reach Central Station by 0815. The 0748 bus reaches Central at 0822, too late. The <b>0718</b> bus reaches Central at 0752.");
+  const dd = durInputs("Maya's total travel time");
+  const wd = ask(l4, LT(3) + "What is her total travel time, from the Library to Island Quay?", durKids(dd));
+  const id = durItem(p, dd, 127, wd, "She leaves the Library at 0718 and arrives at Island Quay at 0925 (0900 ferry + 25 min). 0718 → 0925 = <b>2 h 7 min</b>.");
+  group(p, q4, [ia, ib, ic, id]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 5: tide, sunrise and moon charts ===== */
+(() => {
+  const p = 5, panel = partPanel(p);
+  recap(panel, `<p>Tide tables give the <b>time</b> and <b>height</b> of each high and low tide. There are usually two of each per day, and they get a little later each day.</p>
+    <p><b>Hours of daylight</b> = time from sunrise to sunset. Count on from sunrise, the same way as any time interval.</p>
+    <p class="eg">Sunrise 5:10 am, sunset 7:25 pm: 5:10 am → 7:10 pm = 14 h, plus 15 min = 14 h 15 min</p>`);
+  panel.appendChild(dataTable("Tide table: Coral Bay", ["Day", "Low", "High", "Low", "High"], [
+    ["Monday", "0205 (0.30 m)", "0840 (1.20 m)", "1455 (0.40 m)", "2115 (1.05 m)"],
+    ["Tuesday", "0250 (0.28 m)", "0930 (1.24 m)", "1545 (0.37 m)", "2205 (1.10 m)"],
+    ["Wednesday", "0335 (0.25 m)", "1020 (1.28 m)", "1635 (0.35 m)", "2255 (1.14 m)"]]));
+  const q1 = qBlock(panel, "What time is high tide on <b>Tuesday morning</b>, and how high is it?", "Read");
+  const t1 = timeInput("Tuesday morning high tide time", "24"), h1 = numInput("Tuesday morning high tide height", "wide");
+  const w1 = ask(q1, "", [U("Time"), t1, U("Height"), h1, U("m")]);
+  const i1 = [timeItem(p, t1, 570, "24", null, null), numItem(p, h1, 1.24, null, null)];
+  afterItems(p, i1, w1, () => "Tuesday's morning high tide is in the first High column: <b>0930</b>, height <b>1.24 m</b>.");
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Look at the <b>morning high tide</b> each day.", "Pattern");
+  const l2 = qlist(q2);
+  const n2 = numInput("Minutes later");
+  const w2a = inline(l2, LT(0) + "Wednesday's is how much later than Tuesday's?", [n2, U("min")]);
+  const t2 = timeInput("Thursday morning high tide", "24");
+  const w2b = inline(l2, LT(1) + "If the pattern continues, predict Thursday's.", [t2]);
+  const i2 = [numItem(p, n2, 50, w2a, "0930 → 1020 is <b>50 minutes</b>. Monday to Tuesday is also 50 minutes (0840 → 0930)."),
+    timeItem(p, t2, 670, "24", w2b, "Add 50 minutes to Wednesday's time: 1020 + 50 min = <b>1110</b>.")];
+  group(p, q2, i2);
+  const q3 = qBlock(panel, "Fishing is best in the <b>2 hours either side</b> of high tide. Give the best fishing window on <b>Wednesday morning</b>.", "Apply");
+  const fa = timeInput("Fishing window starts", "24"), fz = timeInput("Fishing window ends", "24");
+  const w3 = ask(q3, "", [U("From"), fa, U("to"), fz]);
+  const i3 = [timeItem(p, fa, 500, "24", null, null), timeItem(p, fz, 740, "24", null, null)];
+  afterItems(p, i3, w3, () => "Wednesday's morning high tide is at 1020. Two hours before is <b>0820</b> and two hours after is <b>1220</b>.");
+  group(p, q3, i3);
+  panel.appendChild(el("div", { class: "tables" }, [
+    dataTable("Sunrise and sunset", ["Date", "Sunrise", "Sunset"], [
+      ["1 December", "5:04 am", "7:08 pm"], ["8 December", "5:03 am", "7:13 pm"], ["15 December", "5:04 am", "7:17 pm"], ["22 December", "5:06 am", "7:21 pm"]]),
+    dataTable("Moon phases", ["Phase", "Date"], [
+      ["New moon", "20 November"], ["First quarter", "28 November"], ["Full moon", "5 December"], ["Last quarter", "12 December"]])
+  ]));
+  const q4 = qBlock(panel, "How many hours and minutes of daylight are there on <b>22 December</b>?", "Daylight");
+  const d4 = durInputs("Daylight on 22 December");
+  const i4 = durItem(p, d4, 855, ask(q4, "", durKids(d4)), "5:06 am → 7:06 pm is 14 h. 7:06 pm → 7:21 pm is 15 min. Total: <b>14 h 15 min</b>.");
+  group(p, q4, [i4]);
+  const q5 = qBlock(panel, "A surf club must finish training <b>45 minutes before sunset</b> on <b>15 December</b>. Training lasts <b>1 h 30 min</b>. What is the latest time training can start?", "Work backwards");
+  const t5 = timeInput("Latest start time", "any");
+  const w5 = ask(q5, "", [U("Start by"), t5]);
+  hint(w5, "Find the finishing time first (45 minutes before sunset), then go back 1 h 30 min.");
+  const i5 = timeItem(p, t5, 1022, "any", w5, "Sunset is 7:17 pm. Finish 45 min before: 6:32 pm. Go back 1 h 30 min: <b>5:02 pm</b>.");
+  group(p, q5, [i5]);
+  const q6 = qBlock(panel, "Use the moon phase table.", "Moon chart");
+  const l6 = qlist(q6);
+  const n6 = numInput("Days from new moon to full moon");
+  const w6a = inline(l6, LT(0) + "How many days from the new moon to the full moon?", [n6, U("days")]);
+  const w6b = ask(l6, LT(1) + "A full lunar cycle takes about <b>29.5 days</b>. When is the next new moon after 20 November?", []);
+  const i6 = [numItem(p, n6, 15, w6a, "20 Nov → 30 Nov is 10 days (November has 30 days). Then 5 more days to 5 Dec. Total: <b>15 days</b>."),
+    choiceItem(p, w6b, ["About 12 December", "About 19–20 December", "About 29 December", "About 5 January"], "About 19–20 December", w6b, "20 November + 10 days = 30 November. 29.5 − 10 = 19.5 more days, which is <b>about 19–20 December</b>.")];
+  group(p, q6, i6);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 6: scales ===== */
+function gridMap() {
+  const C = 40, X0 = 30, Y0 = 26, cols = "ABCDEFGH", rows = 7;
+  const W = X0 + cols.length * C + 10, H = Y0 + rows * C + 10;
+  const svg = el("svg:svg", { viewBox: `0 0 ${W} ${H}`, class: "map", role: "img", "aria-label": "Grid map with Home at C2, School at G2, Farm at G5 and Shops at B6" });
+  const cx = c => X0 + c * C + C / 2, cy = r => Y0 + r * C + C / 2;
+  for (let c = 0; c < cols.length; c++) for (let r = 0; r < rows; r++) svg.appendChild(el("svg:rect", { x: X0 + c * C, y: Y0 + r * C, width: C, height: C, class: "cell" }));
+  for (let c = 0; c < cols.length; c++) { svg.appendChild(el("svg:line", { x1: cx(c), y1: Y0, x2: cx(c), y2: Y0 + rows * C, class: "road" })); svg.appendChild(el("svg:text", { x: cx(c), y: Y0 - 8, class: "hd", "text-anchor": "middle", text: cols[c] })); }
+  for (let r = 0; r < rows; r++) { svg.appendChild(el("svg:line", { x1: X0, y1: cy(r), x2: X0 + cols.length * C, y2: cy(r), class: "road" })); svg.appendChild(el("svg:text", { x: X0 - 10, y: cy(r) + 4, class: "hd", "text-anchor": "middle", text: r + 1 })); }
+  [["Home", 2, 1], ["School", 6, 1], ["Farm", 6, 4], ["Shops", 1, 5]].forEach(([n, c, r]) => {
+    svg.appendChild(el("svg:circle", { cx: cx(c), cy: cy(r), r: 7, class: "place" }));
+    svg.appendChild(el("svg:text", { x: cx(c), y: cy(r) - 12, class: "pl", "text-anchor": "middle", text: n }));
+  });
+  return svg;
+}
+(() => {
+  const p = 6, panel = partPanel(p);
+  recap(panel, `<p>A scale of <b>1 cm : 5 km</b> means 1 cm on the map is 5 km in real life. <b>Map → real:</b> multiply. <b>Real → map:</b> divide.</p>
+    <p>A <b>ratio scale</b> like <b>1 : 50 000</b> uses the same unit on both sides: 1 cm on the map is 50 000 cm in real life. Change it to km by dividing by 100 000 (50 000 cm = 0.5 km).</p>
+    <p class="eg">1 cm : 5 km, map distance 6 cm → 6 × 5 = 30 km &nbsp;|&nbsp; 1 : 50 000 → 1 cm = 0.5 km</p>`);
+  const q1 = qBlock(panel, "A map has a scale of <b>1 cm : 4 km</b>. Two towns are <b>7.5 cm</b> apart on the map. What is the actual distance between them?", "Map → real");
+  const n1 = numInput("Actual distance", "wide");
+  const i1 = numItem(p, n1, 30, ask(q1, "", [n1, U("km")]), "Map to real, so multiply: 7.5 × 4 = <b>30 km</b>.");
+  group(p, q1, [i1]);
+  const q1b = qBlock(panel, "A park map has a scale of <b>1 cm : 20 m</b>. A walking track is <b>8.5 cm</b> long on the map. How long is the real track?", "Map → real");
+  const n1b = numInput("Real track length", "wide");
+  const i1b = numItem(p, n1b, 170, ask(q1b, "", [n1b, U("m")]), "Map to real, so multiply: 8.5 × 20 = <b>170 m</b>.");
+  group(p, q1b, [i1b]);
+  const q2 = qBlock(panel, "A map has a scale of <b>1 cm : 25 km</b>. Two cities are <b>175 km</b> apart. How far apart are they on the map?", "Real → map");
+  const n2 = numInput("Map distance", "wide");
+  const i2 = numItem(p, n2, 7, ask(q2, "", [n2, U("cm")]), "Real to map, so divide: 175 ÷ 25 = <b>7 cm</b>.");
+  group(p, q2, [i2]);
+  const q3 = qBlock(panel, "A bushwalking map has a scale of <b>1 : 50 000</b>. Two lookouts are <b>9 cm</b> apart on the map. What is the actual distance in kilometres?", "Ratio scale");
+  const n3 = numInput("Actual distance", "wide");
+  const i3 = numItem(p, n3, 4.5, ask(q3, "", [n3, U("km")]), "1 cm = 50 000 cm = 0.5 km. So 9 cm is 9 × 0.5 = <b>4.5 km</b>.");
+  group(p, q3, [i3]);
+  const q4 = qBlock(panel, "Write the scale <b>1 cm : 2 km</b> as a ratio.", "Tap to choose");
+  const fb4 = el("div");
+  const i4 = choiceItem(p, q4, ["1 : 2", "1 : 2000", "1 : 20 000", "1 : 200 000"], "1 : 200 000", fb4, "Both parts must be in cm. 2 km = 2000 m = 200 000 cm, so the ratio is <b>1 : 200 000</b>.");
+  q4.appendChild(fb4); group(p, q4, [i4]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 7: scales, harder ===== */
+(() => {
+  const p = 7, panel = partPanel(p);
+  recap(panel, `<p><b>Finding the scale:</b> write map length : real length in the <b>same unit</b>, then divide both sides by the map length to get 1 : n.</p>
+    <p><b>Areas:</b> find the real length and width first, then multiply. Don't scale an area with the length scale.</p>
+    <p class="eg">20 m pool drawn 4 cm long: 4 cm : 2000 cm → 1 : 500</p>`);
+  const q1 = qBlock(panel, "A <b>25 m</b> swimming pool is drawn <b>5 cm</b> long on a plan. Write the scale of the plan as a ratio.", "Find the scale");
+  const n1 = numInput("Scale ratio", "wide");
+  const w1 = ask(q1, "", [U("1 :"), n1]);
+  hint(w1, "Change 25 m into centimetres first, so both lengths are in cm.");
+  const i1 = numItem(p, n1, 500, w1, "25 m = 2500 cm. 5 cm : 2500 cm. Divide both by 5: <b>1 : 500</b>.");
+  group(p, q1, [i1]);
+  const q2 = qBlock(panel, "A model car is built to a scale of <b>1 : 18</b>. The real car is <b>4.5 m</b> long. How long is the model, in centimetres?", "Real → model");
+  const n2 = numInput("Model length", "wide");
+  const i2 = numItem(p, n2, 25, ask(q2, "", [n2, U("cm")]), "4.5 m = 450 cm. Real to model, so divide: 450 ÷ 18 = <b>25 cm</b>.");
+  group(p, q2, [i2]);
+  const q5 = qBlock(panel, "A house plan has a scale of <b>1 : 50</b>. A bedroom measures <b>9 cm by 7 cm</b> on the plan. What is the real floor area of the bedroom?", "Plans");
+  const n5 = numInput("Real floor area", "wide");
+  const w5 = ask(q5, "", [n5, U("m²")]);
+  hint(w5, "Find the real length and width in metres first. 1 : 50 means 1 cm on the plan = 50 cm = 0.5 m.");
+  const i5 = numItem(p, n5, 15.75, w5, "Length: 9 × 0.5 = 4.5 m. Width: 7 × 0.5 = 3.5 m. Area = 4.5 × 3.5 = <b>15.75 m²</b>.");
+  group(p, q5, [i5]);
+  const q3 = qBlock(panel, "A map has a scale of <b>1 cm : 2 km</b>. A national park covers <b>12 cm²</b> on the map. What is the real area of the park?", "Map areas");
+  const n3 = numInput("Real area", "wide");
+  const w3 = ask(q3, "", [n3, U("km²")]);
+  hint(w3, "A 1 cm by 1 cm square on the map is 2 km by 2 km in real life. What area is that?");
+  const i3 = numItem(p, n3, 48, w3, "Each 1 cm² on the map is 2 km × 2 km = 4 km². 12 × 4 = <b>48 km²</b>. (Not 24 km²: the scale is for lengths, not areas.)");
+  group(p, q3, [i3]);
+  const q6 = qBlock(panel, "Each grid square has sides of <b>3 km</b>. Roads run only east–west and north–south, through the middle of the squares.", "Grid map");
+  q6.appendChild(el("div", { class: "graph-box" }, [gridMap()]));
+  const l6 = qlist(q6);
+  const a = numInput("Home to School road distance", "wide"), b = numInput("Home to Farm road distance", "wide"), c = numInput("Drone distance", "wide");
+  const wa = inline(l6, LT(0) + "Road distance from Home to School:", [a, U("km")]);
+  const wb = inline(l6, LT(1) + "Shortest road distance from Home to the Farm:", [b, U("km")]);
+  const wc = inline(l6, LT(2) + "A drone flies in a <b>straight line</b> from Home to the Farm. How far does it fly?", [c, U("km")]);
+  hint(wc, "Use Pythagoras: c² = a² + b². The two shorter sides are your across and down distances.");
+  const i6 = [numItem(p, a, 12, wa, "Home (C2) to School (G2) is 4 squares across. 4 × 3 = <b>12 km</b>."),
+    numItem(p, b, 21, wb, "4 squares across and 3 squares down = 7 squares. 7 × 3 = <b>21 km</b>."),
+    numItem(p, c, 15, wc, "Across 12 km, down 9 km. c² = 12² + 9² = 144 + 81 = 225, so c = √225 = <b>15 km</b>.")];
+  group(p, q6, i6);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 8: choosing a route ===== */
+function routeMap() {
+  const svg = el("svg:svg", { viewBox: "0 0 440 270", class: "map", role: "img", "aria-label": "Road map: Ashby to Banksia 14 cm, Banksia to Dunmore 10 cm, Ashby to Cooper 9 cm gravel, Cooper to Dunmore 9 cm with school zones" });
+  const N = { Ashby: [75, 135], Banksia: [220, 45], Dunmore: [365, 135], Cooper: [220, 225] };
+  const road = (a, b, cls, lab, dx, dy) => {
+    svg.appendChild(el("svg:line", { x1: N[a][0], y1: N[a][1], x2: N[b][0], y2: N[b][1], class: cls }));
+    svg.appendChild(el("svg:text", { x: (N[a][0] + N[b][0]) / 2 + dx, y: (N[a][1] + N[b][1]) / 2 + dy, class: "dl", "text-anchor": "middle", text: lab }));
+  };
+  road("Ashby", "Banksia", "hw", "14 cm", -22, -8); road("Banksia", "Dunmore", "hw", "10 cm", 22, -8);
+  road("Ashby", "Cooper", "gv", "9 cm", -22, 18); road("Cooper", "Dunmore", "sz", "9 cm", 22, 18);
+  Object.entries(N).forEach(([n, [x, y]]) => {
+    svg.appendChild(el("svg:circle", { cx: x, cy: y, r: 8, class: "town" }));
+    const side = n === "Ashby" ? -1 : n === "Dunmore" ? 1 : 0;
+    svg.appendChild(el("svg:text", { x: x + side * 14, y: side ? y + 5 : y < 100 ? y - 15 : y + 28, class: "pl", "text-anchor": side < 0 ? "end" : side > 0 ? "start" : "middle", text: n }));
+  });
+  return svg;
+}
+(() => {
+  const p = 8, panel = partPanel(p);
+  recap(panel, `<p><b>Time = Distance ÷ Speed.</b> The answer is in hours, so change the decimal part to minutes (× 60).</p>
+    <p>The <b>shortest</b> route is not always the <b>fastest</b>. Gravel roads, school zones, roadworks, weather and traffic all lower your average speed.</p>
+    <p class="eg">80 km at 50 km/h: 80 ÷ 50 = 1.6 h = 1 h + 0.6 × 60 min = 1 h 36 min</p>`);
+  const box = el("div", { class: "graph-row" });
+  box.append(el("div", { class: "graph-box" }, [routeMap()]), el("div", { class: "legend", html:
+    `<p><b>Map scale 1 : 500 000.</b> The map is not drawn to scale, so use the marked map distances.</p>
+     <p><span class="sw"></span><b>Route 1</b> via Banksia: sealed highway. Average speed <b>100 km/h</b>.</p>
+     <p><span class="sw gv"></span><span class="sw sz" style="width:22px"></span><b>Route 2</b> via Cooper: gravel road, then a road with school zones. Average speed <b>60 km/h</b>.</p>` }));
+  panel.appendChild(box);
+  const q1 = qBlock(panel, "Find the actual length of each route from Ashby to Dunmore.", "Scale");
+  const l1 = qlist(q1);
+  const r1 = numInput("Route 1 length", "wide"), r2 = numInput("Route 2 length", "wide");
+  const w1a = inline(l1, LT(0) + "Route 1:", [r1, U("km")]), w1b = inline(l1, LT(1) + "Route 2:", [r2, U("km")]);
+  hint(l1, "1 : 500 000 means 1 cm = 500 000 cm = 5 km. Add the two map distances on each route first.");
+  const i1 = [numItem(p, r1, 120, w1a, "14 + 10 = 24 cm on the map. 24 × 5 = <b>120 km</b>."), numItem(p, r2, 90, w1b, "9 + 9 = 18 cm on the map. 18 × 5 = <b>90 km</b>.")];
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Find the travel time for each route.", "Time = D ÷ S");
+  const l2 = qlist(q2);
+  const d1 = durInputs("Route 1 travel time"), d2 = durInputs("Route 2 travel time");
+  const w2a = inline(l2, LT(0) + "Route 1:", durKids(d1)), w2b = inline(l2, LT(1) + "Route 2:", durKids(d2));
+  const i2 = [durItem(p, d1, 72, w2a, "120 ÷ 100 = 1.2 h. 0.2 × 60 = 12 min, so <b>1 h 12 min</b>."), durItem(p, d2, 90, w2b, "90 ÷ 60 = 1.5 h = <b>1 h 30 min</b>.")];
+  group(p, q2, i2);
+  const q3 = qBlock(panel, "Which route should the driver take to arrive sooner?", "Decide");
+  const fb3 = el("div");
+  const i3 = choiceItem(p, q3, ["Route 1, the longer highway", "Route 2, the shorter road"], "Route 1, the longer highway", fb3, "Route 1 is 30 km longer, but it is <b>18 minutes faster</b> because the average speed is much higher. Choose <b>Route 1</b>.");
+  q3.appendChild(fb3); group(p, q3, [i3]);
+  const q4 = qBlock(panel, "Which of these local conditions would make the trip on Route 2 take <b>longer</b>? Select <b>all</b> that apply.", "Select all");
+  const fb4 = el("div");
+  const i4 = multiItem(p, q4, ["Roadworks with a 40 km/h limit", "School zones at pick-up time", "A newly sealed road", "Flooding over the gravel road", "Light traffic"],
+    ["Roadworks with a 40 km/h limit", "School zones at pick-up time", "Flooding over the gravel road"], fb4,
+    "Roadworks, school zones and flooding all slow you down. A newly sealed road and light traffic would make the trip <b>faster</b>.");
+  q4.appendChild(fb4); group(p, q4, [i4]);
+  const q5 = qBlock(panel, "Zoe lives <b>9 km</b> from work. How long does each way of travelling take?", "Compare transport");
+  const l5 = qlist(q5);
+  const dw = durInputs("Walking time"), db = durInputs("Bus time");
+  const w5a = ask(l5, LT(0) + "Walking at 5 km/h", durKids(dw));
+  const w5b = ask(l5, LT(1) + "Bus at an average of 27 km/h, plus 12 minutes waiting at the stop", durKids(db));
+  const i5 = [durItem(p, dw, 108, w5a, "9 ÷ 5 = 1.8 h. 0.8 × 60 = 48 min, so <b>1 h 48 min</b>."),
+    durItem(p, db, 32, w5b, "9 ÷ 27 = 0.333… h = ⅓ h = 20 min on the bus. Add 12 min waiting: <b>0 h 32 min</b>.")];
+  group(p, q5, i5);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 9: speed, distance and time ===== */
+(() => {
+  const p = 9, panel = partPanel(p);
+  recap(panel, `<p><b>Speed = Distance ÷ Time</b> &nbsp;·&nbsp; <b>Distance = Speed × Time</b> &nbsp;·&nbsp; <b>Time = Distance ÷ Speed</b></p>
+    <p>Units must match. For km/h, use km and hours, so change minutes to hours first (40 min = 40 ÷ 60 h).</p>
+    <p><b>m/s → km/h:</b> × 3.6 &nbsp;·&nbsp; <b>km/h → m/s:</b> ÷ 3.6</p>
+    <p class="eg">5 km/h for 30 min: D = 5 × 0.5 = 2.5 km &nbsp;|&nbsp; 10 m/s = 10 × 3.6 = 36 km/h</p>`);
+  const q1 = qBlock(panel, "Choose the most suitable unit for each speed.", "Units");
+  const cards = el("div", { class: "cards" }); q1.appendChild(cards);
+  const i1 = [["A sprinter in a 100 m race", "m/s", "A short distance covered in seconds, so <b>m/s</b>."],
+    ["A plane flying Perth to Sydney", "km/h", "A long distance over hours, so <b>km/h</b>."],
+    ["A garden snail crossing a path", "m/min", "Very slow, so <b>m/min</b> gives a sensible number."]].map(([t, ans, why]) => {
+    const c = el("div", { class: "card" }, [el("h3", { text: t })]); cards.appendChild(c);
+    return choiceItem(p, c, ["km/h", "m/s", "m/min"], ans, c, why);
+  });
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Calculate each answer.", "Use the formula");
+  const l2 = qlist(q2);
+  const s = numInput("Car speed", "wide"), d = durInputs("Truck travel time"), j = numInput("Distance Jess walks", "wide");
+  const wa = ask(l2, LT(0) + "A car travels 270 km in 3 hours. Find its speed.", [s, U("km/h")]);
+  const wb = ask(l2, LT(1) + "A truck travels 315 km at 90 km/h. How long does the trip take?", durKids(d));
+  const wc = ask(l2, LT(2) + "Jess walks at 6 km/h for 40 minutes. How far does she walk?", [j, U("km")]);
+  hint(wc, "Change 40 minutes into hours first: 40 ÷ 60.");
+  const i2 = [numItem(p, s, 90, wa, "S = D ÷ T = 270 ÷ 3 = <b>90 km/h</b>."),
+    durItem(p, d, 210, wb, "T = D ÷ S = 315 ÷ 90 = 3.5 h = <b>3 h 30 min</b>."),
+    numItem(p, j, 4, wc, "40 min = 40 ÷ 60 = ⅔ h. D = S × T = 6 × ⅔ = <b>4 km</b>.", 0.03)];
+  group(p, q2, i2);
+  const q3 = qBlock(panel, "A runner covers <b>400 m in 80 seconds</b>.", "Convert units");
+  const l3 = qlist(q3);
+  const ms = numInput("Speed in m/s", "wide"), kh = numInput("Speed in km/h", "wide");
+  const w3a = inline(l3, LT(0) + "Speed in m/s:", [ms, U("m/s")]), w3b = inline(l3, LT(1) + "Speed in km/h:", [kh, U("km/h")]);
+  const i3 = [numItem(p, ms, 5, w3a, "S = 400 ÷ 80 = <b>5 m/s</b>."), numItem(p, kh, 18, w3b, "m/s to km/h: multiply by 3.6. 5 × 3.6 = <b>18 km/h</b>.")];
+  group(p, q3, i3);
+  const q4 = qBlock(panel, "A car is travelling at <b>30 m/s</b> in a <b>100 km/h</b> zone.", "In context");
+  const l4 = qlist(q4);
+  const c4 = numInput("Speed in km/h", "wide");
+  const w4a = inline(l4, LT(0) + "Write its speed in km/h:", [c4, U("km/h")]);
+  const w4b = ask(l4, LT(1) + "Is the car speeding?", []);
+  const i4 = [numItem(p, c4, 108, w4a, "30 × 3.6 = <b>108 km/h</b>."), choiceItem(p, w4b, ["Yes", "No"], "Yes", w4b, "108 km/h is more than 100 km/h, so <b>yes</b>, it is speeding.")];
+  group(p, q4, i4);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 10: distance–time graphs, basics ===== */
+(() => {
+  const p = 10, panel = partPanel(p);
+  recap(panel, `<p>On a distance–time graph, a <b>sloping</b> line means moving. The <b>steeper</b> the line, the <b>faster</b> the speed.</p>
+    <p>A <b>horizontal</b> line means <b>stopped</b> (the distance does not change). A line going back down means heading back towards the start.</p>
+    <p>Speed for one section = distance travelled in that section ÷ time taken.</p>`);
+  const q1 = qBlock(panel, "The graph shows Priya's bike ride. She leaves home at <b>8:00 am</b>.", "Read the graph");
+  const P = [[8, 0], [9, 20], [9.5, 20], [10.5, 35], [11, 35], [12, 0]];
+  const C = chart({ xmin: 8, xmax: 12, xstep: 0.5, ymin: 0, ymax: 40, ystep: 5, xfmt: tfmt, xtitle: "Time (am to pm)", ytitle: "Distance from home (km)", h: 340, aria: "Distance-time graph of Priya's bike ride" });
+  C.path(C.lines, P); P.forEach(([x, y]) => C.dot(C.pts, x, y, "kp", 4));
+  const right = el("div", { class: "qlist" });
+  q1.appendChild(el("div", { class: "graph-row" }, [el("div", { class: "graph-box" }, [C.svg]), right]));
+  const A = numInput("Distance at 8:30 am", "wide"), B = numInput("Length of first stop", "wide"), S1 = numInput("Speed 8:00 to 9:00", "wide"),
+    S2 = numInput("Speed 9:30 to 10:30", "wide"), S3 = numInput("Speed on the way home", "wide");
+  const wa = ask(right, LT(0) + "How far from home was she at 8:30 am?", [A, U("km")]);
+  const wb = ask(right, LT(1) + "How long was her first stop?", [B, U("min")]);
+  const wc = ask(right, LT(2) + "Her speed from 8:00 to 9:00 am:", [S1, U("km/h")]);
+  const wd = ask(right, LT(3) + "Her speed from 9:30 to 10:30 am:", [S2, U("km/h")]);
+  const we = ask(right, LT(4) + "Her speed on the way home (11:00 am to 12:00 pm):", [S3, U("km/h")]);
+  const wf = ask(right, LT(5) + "What does a horizontal section of the graph show?", []);
+  const i1 = [numItem(p, A, 10, wa, "Go up from 8:30 to the line, then across: <b>10 km</b>."),
+    numItem(p, B, 30, wb, "The line is flat from 9:00 to 9:30 am: <b>30 minutes</b>."),
+    numItem(p, S1, 20, wc, "She rode 20 km in 1 hour: 20 ÷ 1 = <b>20 km/h</b>."),
+    numItem(p, S2, 15, wd, "From 20 km to 35 km is 15 km, in 1 hour: <b>15 km/h</b>."),
+    numItem(p, S3, 35, we, "She rode 35 km back home in 1 hour: <b>35 km/h</b>. This is the steepest part of the graph, so it is the fastest."),
+    choiceItem(p, wf, ["She is stopped", "She is riding at a steady speed", "She is riding downhill"], "She is stopped", wf, "A flat line means the distance from home is not changing, so she is <b>stopped</b>.")];
+  group(p, q1, i1);
+  const q2 = qBlock(panel, "Ben goes for a bike ride in the afternoon. Plot the <b>four</b> missing points from the table, then answer the question.", "Tap to plot");
+  q2.appendChild(dataTable("", ["Time", "1:00 pm", "2:00 pm", "3:00 pm", "4:00 pm", "5:00 pm"], [["Distance from home (km)", "0", "15", "15", "30", "0"]]));
+  q2.appendChild(el("p", { class: "tip", html: "Each small square across is <b>30 minutes</b>. Each square up is <b>5 km</b>. The first point (1:00 pm, 0 km) is plotted for you." }));
+  const pw = plotWidget(p, q2, {
+    chart: { xmin: 1, xmax: 5, xstep: 0.5, xlabEvery: 2, ymin: 0, ymax: 35, ystep: 5, xfmt: tfmt, xtitle: "Time (pm)", ytitle: "Distance (km)", h: 300, aria: "Grid for plotting Ben's distance-time graph" },
+    given: [[1, 0]], target: [[2, 15], [3, 15], [4, 30], [5, 0]], snapX: 0.5, snapY: 5,
+    ptFb: "Go across to the time first, then up to the distance. For 2:00 pm, go across to 2:00, then up to 15 km."
+  });
+  const sp = numInput("Ben's speed home", "wide");
+  const wh = ask(q2, "How fast did Ben ride home, from 4:00 pm to 5:00 pm?", [sp, U("km/h")]);
+  const i2 = numItem(p, sp, 30, wh, "He rode 30 km back home in 1 hour: <b>30 km/h</b>.");
+  group(p, q2, [pw, i2]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 11: distance–time graphs, harder ===== */
+(() => {
+  const p = 11, panel = partPanel(p);
+  recap(panel, `<p>When a section takes part of an hour, change the minutes to hours before dividing: <b>45 min = 0.75 h</b>, <b>15 min = 0.25 h</b>.</p>
+    <p><b>Average speed</b> for the whole graph = total distance (there <b>and</b> back) ÷ total time (including stops).</p>
+    <p class="eg">30 km in 45 min: 30 ÷ 0.75 = 40 km/h</p>`);
+  const q1 = qBlock(panel, "The graph shows a car trip. Each small square across is <b>15 minutes</b> and each square up is <b>10 km</b>.", "Read the graph");
+  const P = [[9, 0], [9.75, 60], [10.25, 60], [11.25, 120], [11.5, 120], [13, 0]];
+  const C = chart({ xmin: 9, xmax: 13, xstep: 0.25, xlabEvery: 2, ymin: 0, ymax: 130, ystep: 10, ylabEvery: 2, xfmt: tfmt, xtitle: "Time (am to pm)", ytitle: "Distance from home (km)", h: 360, aria: "Distance-time graph of a car trip" });
+  C.path(C.lines, P); P.forEach(([x, y]) => C.dot(C.pts, x, y, "kp", 4));
+  const right = el("div", { class: "qlist" });
+  q1.appendChild(el("div", { class: "graph-row" }, [el("div", { class: "graph-box" }, [C.svg]), right]));
+  const S1 = numInput("Speed 9:00 to 9:45", "wide"), S2 = numInput("Speed 10:15 to 11:15", "wide"), AV = numInput("Average speed", "wide");
+  const T1 = timeInput("First time 40 km from home", "any"), T2 = timeInput("Second time 40 km from home", "any");
+  const wa = ask(right, LT(0) + "Speed from 9:00 to 9:45 am:", [S1, U("km/h")]);
+  hint(wa, "45 minutes = 0.75 h.");
+  const wb = ask(right, LT(1) + "Speed from 10:15 to 11:15 am:", [S2, U("km/h")]);
+  const wc = ask(right, LT(2) + "At what <b>two</b> times was the car 40 km from home?", [T1, U("and"), T2]);
+  hint(wc, "Go across from 40 km until you hit the line. It happens once on the way out and once on the way back.");
+  const wd = ask(right, LT(3) + "Average speed for the whole trip:", [AV, U("km/h")]);
+  hint(wd, "Total distance includes the trip home. Total time is 9:00 am to 1:00 pm.");
+  const i1 = [numItem(p, S1, 80, wa, "60 km in 45 min. 45 min = 0.75 h, so 60 ÷ 0.75 = <b>80 km/h</b>."),
+    numItem(p, S2, 60, wb, "From 60 km to 120 km is 60 km, in 1 hour: <b>60 km/h</b>.")];
+  // Two times, either order. One mark each.
+  const R = [570, 750];
+  const tp = reg({ part: p, max: 2,
+    mark: () => { const a = parseTime(T1.value, "any"), b = parseTime(T2.value, "any"); return Math.max((a === R[0]) + (b === R[1]), (a === R[1]) + (b === R[0])); },
+    answered: () => !!(T1.value.trim() && T2.value.trim()),
+    blanks: () => [T1, T2].filter(i => !i.value.trim()),
+    annotate(s) {
+      const a = parseTime(T1.value, "any"), b = parseTime(T2.value, "any");
+      T1.classList.add(R.includes(a) ? "okc" : "badc"); T2.classList.add(R.includes(b) && b !== a ? "okc" : "badc");
+      if (s < 2) wc.appendChild(fbBox("Going across from 40 km, the line is hit at <b>9:30 am</b> on the way out (40 ÷ 80 = 0.5 h after 9:00) and at <b>12:30 pm</b> on the way home (11:30 + 80 km ÷ 80 km/h = 1 h)."));
+    } });
+  const i2 = numItem(p, AV, 60, wd, "Total distance = 120 out + 120 back = 240 km. Total time = 9:00 am to 1:00 pm = 4 h. 240 ÷ 4 = <b>60 km/h</b>.");
+  group(p, q1, [...i1, tp, i2]);
+
+  const q2 = qBlock(panel, "Mia leaves home at <b>2:00 pm</b>. She jogs at <b>8 km/h for 30 minutes</b>, then rests for <b>15 minutes</b>. She walks a further <b>2 km</b>, taking <b>30 minutes</b>. Finally she jogs <b>straight home at 12 km/h</b>.", "Build the graph");
+  const l2 = qlist(q2);
+  const d1 = numInput("Distance at 2:30 pm", "wide"), t1 = timeInput("Time she starts walking", "any"), d2 = numInput("Distance after walking", "wide"), t2 = timeInput("Time she gets home", "any");
+  const w1 = inline(l2, LT(0) + "How far from home is she at 2:30 pm?", [d1, U("km")]);
+  const w2 = inline(l2, LT(1) + "At what time does she finish resting?", [t1]);
+  const w3 = inline(l2, LT(2) + "How far from home is she after walking?", [d2, U("km")]);
+  const w4 = ask(l2, LT(3) + "At what time does she get home?", [t2]);
+  hint(w4, "Time = distance ÷ speed. How far is she from home, and how fast does she jog back?");
+  const j = [numItem(p, d1, 4, w1, "D = S × T = 8 × 0.5 = <b>4 km</b>."),
+    timeItem(p, t1, 885, "any", w2, "2:30 pm + 15 min rest = <b>2:45 pm</b>."),
+    numItem(p, d2, 6, w3, "4 km + 2 km = <b>6 km</b> from home."),
+    timeItem(p, t2, 945, "any", w4, "She walks until 2:45 + 30 min = 3:15 pm. Then 6 km home at 12 km/h: 6 ÷ 12 = 0.5 h = 30 min. 3:15 pm + 30 min = <b>3:45 pm</b>.")];
+  q2.appendChild(el("p", { class: "tip", html: "Now plot Mia's graph. Each small square across is <b>15 minutes</b>. The first point (2:00 pm, 0 km) is plotted for you." }));
+  const pw = plotWidget(p, q2, {
+    chart: { xmin: 2, xmax: 4, xstep: 0.25, xlabEvery: 2, ymin: 0, ymax: 8, ystep: 1, xfmt: tfmt, xtitle: "Time (pm)", ytitle: "Distance (km)", h: 300, aria: "Grid for plotting Mia's distance-time graph" },
+    given: [[2, 0]], target: [[2.5, 4], [2.75, 4], [3.25, 6], [3.75, 0]], snapX: 0.25, snapY: 1,
+    ptFb: "The points are (2:30 pm, 4 km), (2:45 pm, 4 km), (3:15 pm, 6 km) and (3:45 pm, 0 km). Use your answers to a) to d)."
+  });
+  const av = numInput("Mia's average speed", "wide");
+  const w5 = ask(q2, LT(4) + "Find Mia's average speed for the whole trip, correct to one decimal place.", [av, U("km/h")]);
+  const i5 = numItem(p, av, 6.9, w5, "Total distance = 6 out + 6 back = 12 km. Total time = 2:00 → 3:45 pm = 1.75 h. 12 ÷ 1.75 = 6.857… ≈ <b>6.9 km/h</b>.", 0.0001);
+  group(p, q2, [...j, pw, i5]);
+  finishPanel(p, panel);
+})();
+
+/* ===== PART 12: average speed, costs and stopping distances ===== */
+(() => {
+  const p = 12, panel = partPanel(p);
+  recap(panel, `<p><b>Average speed = total distance ÷ total time</b>, including stops. It is <b>not</b> the average of the speeds.</p>
+    <p><b>Fuel used</b> = distance ÷ 100 × litres per 100 km. Then multiply by the price per litre.</p>
+    <p><b>Stopping distance = reaction distance + braking distance.</b> Reaction distance = speed in m/s × reaction time in seconds.</p>`);
+  const q1 = qBlock(panel, "A family drives <b>240 km</b>. They drive for 3.5 hours and also stop for a <b>30-minute</b> lunch. Find their average speed for the whole trip, including the stop.", "Average speed");
+  const a1 = numInput("Average speed", "wide");
+  const i1 = numItem(p, a1, 60, ask(q1, "", [a1, U("km/h")]), "Total time = 3.5 h + 0.5 h = 4 h. 240 ÷ 4 = <b>60 km/h</b>.");
+  group(p, q1, [i1]);
+  const q2 = qBlock(panel, "Tom drives <b>120 km</b> to a farm at <b>60 km/h</b>. On the way home he is stuck behind a truck and averages <b>40 km/h</b>. Find his average speed for the whole return trip.", "Not 50!");
+  const a2 = numInput("Average speed for the return trip", "wide");
+  const w2 = ask(q2, "", [a2, U("km/h")]);
+  hint(w2, "Find the time for each half: 120 ÷ 60 and 120 ÷ 40. Then use total distance ÷ total time.");
+  const i2 = numItem(p, a2, 48, w2, "Times: 120 ÷ 60 = 2 h, and 120 ÷ 40 = 3 h. Total: 240 km in 5 h. 240 ÷ 5 = <b>48 km/h</b>. It is less than 50 because he spent longer driving at the slower speed.");
+  group(p, q2, [i2]);
+  const q3 = qBlock(panel, "Two point-to-point speed cameras are <b>24 km</b> apart on a highway with a <b>110 km/h</b> limit. A car passes the first camera at <b>10:02 am</b> and the second at <b>10:14 am</b>.", "In context");
+  const l3 = qlist(q3);
+  const a3 = numInput("Average speed between cameras", "wide");
+  const w3a = inline(l3, LT(0) + "Find the car's average speed between the cameras.", [a3, U("km/h")]);
+  const w3b = ask(l3, LT(1) + "Should the driver get a fine?", []);
+  const i3 = [numItem(p, a3, 120, w3a, "10:02 → 10:14 is 12 min = 12 ÷ 60 = 0.2 h. 24 ÷ 0.2 = <b>120 km/h</b>."),
+    choiceItem(p, w3b, ["Yes", "No"], "Yes", w3b, "The average of 120 km/h is over the 110 km/h limit, so <b>yes</b>.")];
+  group(p, q3, i3);
+  const q4 = qBlock(panel, "A delivery trip measures <b>18 cm</b> on a map with a scale of <b>1 : 250 000</b>.", "Journey cost");
+  const l4 = qlist(q4);
+  const dist = numInput("Real distance", "wide"), tt = durInputs("Travel time"), cost = numInput("Fuel cost", "wide");
+  const w4a = inline(l4, LT(0) + "What is the real distance?", [dist, U("km")]);
+  const w4b = ask(l4, LT(1) + "The van averages 60 km/h. How long does the trip take?", durKids(tt));
+  const w4c = ask(l4, LT(2) + "The van uses <b>8 L of fuel per 100 km</b>. Fuel costs <b>$2.05 per litre</b>. Find the fuel cost for the trip.", [U("$"), cost]);
+  hint(w4c, "Fuel used = distance ÷ 100 × 8. Then multiply by $2.05.");
+  const i4 = [numItem(p, dist, 45, w4a, "1 : 250 000 means 1 cm = 250 000 cm = 2.5 km. 18 × 2.5 = <b>45 km</b>."),
+    durItem(p, tt, 45, w4b, "45 ÷ 60 = 0.75 h = <b>0 h 45 min</b>."),
+    numItem(p, cost, 7.38, w4c, "Fuel used = 45 ÷ 100 × 8 = 3.6 L. Cost = 3.6 × $2.05 = <b>$7.38</b>.", 0.006)];
+  group(p, q4, i4);
+  const q5 = qBlock(panel, "A driver is travelling at <b>72 km/h</b> on a wet road. Her reaction time is <b>1.5 seconds</b>.", "Stopping distance");
+  const l5 = qlist(q5);
+  const v = numInput("Speed in m/s", "wide"), rd = numInput("Reaction distance", "wide"), sd = numInput("Total stopping distance", "wide");
+  const w5a = inline(l5, LT(0) + "Write her speed in m/s:", [v, U("m/s")]);
+  const w5b = inline(l5, LT(1) + "Find her reaction distance:", [rd, U("m")]);
+  const w5c = ask(l5, LT(2) + "On this wet road her braking distance is <b>42 m</b>. Find her total stopping distance.", [sd, U("m")]);
+  const w5d = ask(l5, LT(3) + "A kangaroo is <b>65 m</b> ahead when she first sees it. Can she stop in time?", []);
+  const i5 = [numItem(p, v, 20, w5a, "km/h to m/s: divide by 3.6. 72 ÷ 3.6 = <b>20 m/s</b>."),
+    numItem(p, rd, 30, w5b, "Reaction distance = speed × reaction time = 20 × 1.5 = <b>30 m</b>. The car travels this far before she even touches the brake."),
+    numItem(p, sd, 72, w5c, "Stopping distance = reaction + braking = 30 + 42 = <b>72 m</b>."),
+    choiceItem(p, w5d, ["Yes", "No"], "No", w5d, "She needs 72 m to stop, but the kangaroo is only 65 m away. <b>No</b>, she cannot stop in time.")];
+  group(p, q5, i5);
+  finishPanel(p, panel);
+})();
+
+
+/* ---------- Navigation ---------- */
+const NP = PARTS.length;
+const ALL_PARTS = PARTS.map((_, i) => i + 1);
+const SCREENS = ["start", ...ALL_PARTS.map(String), "review"];
+let cur = "start";
+const isPart = n => /^\d+$/.test(n);
+const partItems = p => Q.filter(q => q.part === p && q.max > 0);
+const partScore = p => { const it = partItems(p); return [it.reduce((s, q) => s + q.mark(), 0), it.reduce((s, q) => s + q.max, 0)]; };
+const allChecked = () => PARTS.every((_, i) => checked[i + 1]);
+const frontier = () => { for (let p = 1; p <= NP; p++) if (!checked[p]) return p; return NP + 1; };
+const pct = (s, m) => Math.round(100 * s / m) + "%";
+
+function showScreen(name) {
+  SCREENS.forEach(s => $("s-" + s).hidden = s !== name);
+  cur = name;
+  $("partNav").hidden = !isPart(name);
+  if (name === "review") buildReview();
+  updateNav(); window.scrollTo(0, 0);
+}
+function updateNav() {
+  renderSteps();
+  if (!isPart(cur)) return;
+  const p = +cur, done = partItems(p).every(q => q.answered());
+  // Anything now answered stops pulsing orange.
+  const still = new Set(partItems(p).flatMap(q => q.answered() || !q.blanks ? [] : q.blanks()));
+  $("s-" + p).querySelectorAll(".missing").forEach(e => { if (!still.has(e)) e.classList.remove("missing"); });
+  const miss = $("s-" + p).querySelectorAll(".missing").length;
+  $("prevBtn").disabled = endedEarly ? !ALL_PARTS.some(q => q < p && checked[q]) : p === 1;
+  $("checkBtn").hidden = !!checked[p] || submitted;
+  $("checkBtn").classList.toggle("notready", !done);
+  $("nextBtn").disabled = !checked[p];
+  $("nextBtn").textContent = endedEarly ? (ALL_PARTS.some(q => q > p && checked[q]) ? "Next part" : "Back to my scores") : p === NP ? "Go to submit page" : "Next part";
+  const h = $("navHint");
+  h.classList.toggle("warn", !checked[p] && miss > 0);
+  h.textContent = checked[p] ? "" : miss ? `You missed ${miss} answer${miss > 1 ? "s" : ""}. Fill in the orange ${miss > 1 ? "ones" : "one"}, then press Check answers again.` : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
+}
+function renderSteps() {
+  const st = $("steps"); st.replaceChildren();
+  const f = frontier();
+  for (let i = 1; i <= NP; i++) {
+    const b = el("button", { class: "step" + (cur === String(i) ? " cur" : checked[i] ? " done" : ""), type: "button", text: i, "aria-label": "Part " + i + ": " + PARTS[i - 1].name });
+    b.disabled = endedEarly ? !checked[i] : i > f;
+    b.addEventListener("click", () => showScreen(String(i)));
+    st.appendChild(b);
+  }
+  if (allChecked() || endedEarly) { const b = el("button", { class: "step" + (cur === "review" ? " cur" : ""), type: "button", text: "✓", "aria-label": "Scores and submit" }); b.addEventListener("click", () => showScreen("review")); st.appendChild(b); }
+}
+if (MODE === "student") {
+  document.addEventListener("input", () => { if (started) updateNav(); });
+  document.addEventListener("change", () => { if (started) updateNav(); });
+  document.addEventListener("click", () => { if (started) setTimeout(updateNav, 0); });
+}
+$("prevBtn").addEventListener("click", () => {
+  if (endedEarly) { const b = ALL_PARTS.filter(p => p < +cur && checked[p]).pop(); if (b) showScreen(String(b)); return; }
+  showScreen(String(+cur - 1));
+});
+$("nextBtn").addEventListener("click", () => {
+  if (!checked[+cur]) return;
+  if (endedEarly) { const n = ALL_PARTS.find(p => p > +cur && checked[p]); showScreen(n ? String(n) : "review"); return; }
+  showScreen(+cur === NP ? "review" : String(+cur + 1));
+});
+$("revBack").addEventListener("click", () => showScreen(String(NP)));
+
+/* ---------- Check answers ---------- */
+$("checkBtn").addEventListener("click", () => {
+  const p = +cur;
+  if (checked[p] || submitted) return;
+  const blanks = [...new Set(partItems(p).flatMap(q => q.answered() || !q.blanks ? [] : q.blanks()))];
+  if (blanks.length || !partItems(p).every(q => q.answered())) {
+    blanks.forEach(e => { e.classList.remove("missing"); void e.offsetWidth; e.classList.add("missing"); });
+    updateNav();
+    if (blanks[0]) blanks[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    return;
+  }
+  checked[p] = true;
+  $("s-" + p).querySelectorAll("input.box").forEach(i => i.readOnly = true);
+  $("s-" + p).querySelectorAll("select").forEach(s => s.disabled = true);
+  $("s-" + p).querySelectorAll(".small-btn:not(.hint-btn)").forEach(b => b.hidden = true);
+  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
+  const [s, m] = partScore(p);
+  const r = $("res-" + p);
+  r.className = "part-result " + (s === m ? "good" : "mixed");
+  r.innerHTML = `<strong>Part ${p}: ${s}/${m} (${pct(s, m)})</strong><span>${s === m ? "All correct. Well done!" : "Read the feedback in the red boxes above. Copy any working you got wrong into your gridbook, then go to the next part."}</span>`;
+  r.hidden = false;
+  sendLive(); // this part's score goes to the teacher's screen
+  updateNav();
+  const firstFb = $("s-" + p).querySelector(".fb");
+  (firstFb || r).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+});
+
+/* ---------- Start ---------- */
+const studentClass = () => LINK_CLASS || $("cl").value.trim();
+const nameOK = () => $("fn").value.trim() && studentClass();
+["fn", "cl"].forEach(id => $(id).addEventListener("input", () => $("startBtn").disabled = !nameOK()));
+$("nameForm").addEventListener("submit", e => { e.preventDefault(); if (nameOK()) $("startBtn").click(); });
+// Enter starts the task once the details are filled in; otherwise it moves to the box that is still empty.
+["fn", "cl"].forEach(id => $(id).addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (nameOK()) { $("startBtn").click(); return; }
+  if (!$("fn").value.trim()) $("fn").focus();
+  else if (!LINK_CLASS) $("cl").focus();
+}));
+$("startBtn").addEventListener("click", () => {
+  if (!nameOK()) return;
+  started = true; startTime = Date.now();
+  $("who").textContent = $("fn").value.trim() + " · " + studentClass();
+  ["fn", "cl"].forEach(id => $(id).disabled = true);
+  $("top").hidden = false; $("endBtn").hidden = false; showScreen("1"); tick(); setInterval(tick, 1000);
+  sendLive(); // name goes to the teacher's screen
+});
+function elapsed() { const s = Math.floor(((submitted ? endTime : Date.now()) - startTime) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+function tick() {
+  if (!started) return;
+  const t = $("timer"); t.textContent = elapsed() + (submitted ? "" : " / " + SUGGESTED_MINUTES + ":00");
+  t.classList.toggle("over", !submitted && Date.now() - startTime > SUGGESTED_MINUTES * 60000);
+}
+window.addEventListener("beforeunload", e => {
+  if (MODE !== "student") return;
+  if ((started && !submitted) || (submitted && !allSent())) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- Scores + submit ---------- */
+// Overall = total marks earned ÷ marks available. Ending early: only checked parts count; parts never checked are "not done".
+const countedParts = () => ALL_PARTS.filter(p => !endedEarly || checked[p]);
+function totals() { let s = 0, m = 0; countedParts().forEach(p => { const [a, b] = partScore(p); s += a; m += b; }); return [s, m]; }
+function buildReview() {
+  const t = $("scoreTable"); t.replaceChildren();
+  t.appendChild(el("tr", {}, [el("th", { text: "Part" }), el("th", { text: "Score", style: "text-align:right" }), el("th", { text: "Percent", style: "text-align:right" })]));
+  for (let p = 1; p <= NP; p++) {
+    if (endedEarly && !checked[p]) { t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: "not done" }), el("td", { class: "n", text: "not done" })])); continue; }
+    const [s, m] = partScore(p);
+    t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: s + "/" + m }), el("td", { class: "n", text: pct(s, m) })]));
+  }
+  const [s, m] = totals();
+  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Total" }), el("td", { class: "n", text: m ? s + "/" + m : "not done" }), el("td", { class: "n", text: m ? pct(s, m) : "not done" })]));
+}
+$("submitBtn").addEventListener("click", () => {
+  if (submitted || !allChecked()) return;
+  submitted = true; endTime = Date.now(); tick();
+  $("submitBtn").disabled = true; $("submitBtn").textContent = "Submitted"; $("revBack").hidden = true;
+  $("revEyebrow").textContent = "Submitted"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
+  $("revSub").textContent = "Time taken: " + elapsed() + ". You can tap a part number at the top to look back at your feedback.";
+  $("endBtn").hidden = true; $("endConfirm").hidden = true;
+  sendLive(); showAgain();
+});
+
+/* ---------- End my task early ---------- */
+$("endBtn").addEventListener("click", () => { if (!submitted) { $("endConfirm").hidden = false; $("endNo").focus(); } });
+$("endNo").addEventListener("click", () => { $("endConfirm").hidden = true; $("endBtn").focus(); });
+$("endYes").addEventListener("click", () => {
+  $("endConfirm").hidden = true;
+  if (submitted) return;
+  endedEarly = true; submitted = true; endTime = Date.now(); tick();
+  document.querySelectorAll("#app input.box").forEach(i => i.readOnly = true);
+  document.querySelectorAll("#app input.rng, #app select").forEach(r => r.disabled = true);
+  document.querySelectorAll("#app .small-btn:not(.hint-btn)").forEach(b => b.hidden = true);
+  document.querySelectorAll("#app .missing").forEach(e => e.classList.remove("missing"));
+  $("endBtn").hidden = true;
+  $("submitBtn").hidden = true; $("revBack").hidden = true;
+  $("revEyebrow").textContent = "Task ended"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
+  $("revSub").textContent = "Time taken: " + elapsed() + ". Your scores have been sent to your teacher. Parts you didn't check show as not done." + (ALL_PARTS.some(p => checked[p]) ? " You can tap a part number at the top to look back at your feedback." : "");
+  showScreen("review");
+  sendLive(); showAgain();
+});
+
+/* ---------- Start again (as many times as they like, on any device) ---------- */
+const RESTART_KEY = TASK_SLUG + ":restart";
+function showAgain() { $("againBtn").hidden = false; updateAgain(); }
+function updateAgain() { if (!submitted) return; const ok = allSent() && liveLibReady(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
+$("againBtn").addEventListener("click", () => {
+  if (!submitted || !allSent()) return;
+  try { sessionStorage.setItem(RESTART_KEY, $("fn").value.trim()); } catch (e) {}
+  location.reload();
+});
+
+/* =====================================================================
+   LIVE SENDING (student → teacher's screen)
+   Each update holds the student's whole progress, so a missed update is
+   covered by the next. Unsent results are kept in this browser and resent
+   until the teacher's screen confirms them.
+   ===================================================================== */
+const OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
+const attemptId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const DEVICE_KEY = TASK_SLUG + ":device";
+const deviceId = (() => { const d = store.get(DEVICE_KEY); if (typeof d === "string" && /^[A-Z2-9]{10}$/.test(d)) return d; const n = uid(10); store.set(DEVICE_KEY, n); return n; })();
+let seq = 0, sentAt = 0, stBusy = false;
+
+function progressPayload() {
+  const r4 = x => Math.round(x * 10000) / 10000;
+  const parts = ALL_PARTS.map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return r4(s / m); });
+  let overall = null;
+  if (submitted) { const [s, m] = totals(); overall = m ? r4(s / m) : null; }
+  return { type: "progress", room: ROOM, id: attemptId, startedAt: startTime, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
+}
+function allSent() { const o = currentOutbox(); return !o || o.acked; }
+function sendLive() {
+  if (MODE !== "student") return;
+  const payload = progressPayload();
+  payload.savedAt = Date.now();
+  store.set(OUTBOX, payload);
+  outboxMem = payload;
+  sentAt = 0; stTick(true);
+  updateSendStatus();
+}
+let outboxMem = null; // copy in memory in case browser storage is blocked
+function currentOutbox() { return store.get(OUTBOX) || outboxMem; }
+// Post the latest progress to Firebase (no sign-in needed); resend every 8 seconds until the teacher's screen confirms it.
+async function flushOutbox(force) {
+  const o = currentOutbox();
+  if (!o || o.acked || !/^[A-Z2-9]{6}$/.test(ROOM)) return;
+  if (!force && sentAt && Date.now() - sentAt < 8000) return;
+  sentAt = Date.now();
+  const m = fbMsg(o); if (!m) return;
+  try { await fbReq("POST", ROOM + "/in", m); } catch (e) {}
+}
+// Check for the teacher's reply, only while something is waiting.
+async function pollReplies() {
+  let got; try { got = await fbReq("GET", ROOM + "/out/" + deviceId); } catch (e) { return; }
+  if (!got || typeof got !== "object") return;
+  for (const k of Object.keys(got)) {
+    let d = null; try { d = JSON.parse(got[k] && got[k].p); } catch (e) {}
+    fbReq("DELETE", ROOM + "/out/" + deviceId + "/" + k).catch(() => {});
+    if (!d || d.type !== "ack") continue;
+    const o = currentOutbox();
+    if (o && d.id === o.id && d.seq >= o.seq) { o.acked = true; store.set(OUTBOX, o); outboxMem = o; }
+  }
+  updateSendStatus();
+}
+async function stTick(force) {
+  if (MODE !== "student" || stBusy || allSent()) return;
+  stBusy = true;
+  try { await flushOutbox(force); await pollReplies(); } finally { stBusy = false; }
+}
+function ensureConnection() { stTick(true); }
+setInterval(() => stTick(false), 2000);
+window.addEventListener("online", () => { if (MODE === "student" && !allSent()) stTick(true); });
+
+function updateSendStatus() {
+  if (MODE !== "student" || !started) return;
+  const o = currentOutbox();
+  const sent = !o || o.acked;
+  const pill = $("liveStat");
+  // Full wording, plus a short form that only shows on an upright phone (screen readers always get the full wording)
+  const say = (long, short, cls) => { pill.className = "live-stat" + cls; pill.replaceChildren(el("span", { class: "ls-long", text: long }), el("span", { class: "ls-short", "aria-hidden": "true", text: short })); };
+  if (!liveLibReady()) say("Can't reach your teacher's screen", "Not sent", "");
+  else if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
+  else say("Waiting for your teacher's screen…", "Waiting…", "");
+  if (submitted) {
+    updateAgain();
+    const s = $("saveStatus"); s.hidden = false;
+    if (sent && liveLibReady()) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
+    else { s.className = "save wait"; s.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
+  }
+}
+
+/* ---------- Start the right page ---------- */
+if (MODE === "teacher") {
+  teacherInit();
+} else {
+  $("app").hidden = false;
+  document.title = TASK_TITLE;
+  if (LINK_CLASS) { $("classTag").hidden = false; $("classShow").textContent = LINK_CLASS; }
+  else { $("classField").hidden = false; $("cl").required = true; }
+  // A result from an earlier visit that never reached the teacher is sent now.
+  purgeExpired();
+  const leftover = store.get(OUTBOX);
+  if (leftover && !leftover.acked) { outboxMem = leftover; ensureConnection(); }
+  // Start again: the same student goes straight back in with a fresh task.
+  let again = ""; try { again = sessionStorage.getItem(RESTART_KEY) || ""; sessionStorage.removeItem(RESTART_KEY); } catch (e) {}
+  if (again) { $("fn").value = again; $("startBtn").disabled = !nameOK(); if (nameOK()) $("startBtn").click(); }
+}
+</script>
+</body>
+</html>
