@@ -450,6 +450,18 @@ input.box.wide{width:5.6em}
   .steps{gap:3px}
   .step{width:27px;height:27px;font-size:.76rem}
 }
+/* Laptop: the name and class never get cut off; the twelve circles shrink a little instead */
+@media (min-width:561px) and (min-height:501px){
+  .who{flex:0 0 auto;overflow:visible}
+  .steps{flex:0 1 auto;min-width:0;gap:4px}
+  .step{flex:0 1 auto;width:30px;min-width:22px;height:auto;aspect-ratio:1/1}
+}
+/* Small tablet width: circles move to their own row underneath */
+@media (min-width:561px) and (max-width:999px) and (min-height:501px){
+  .top .bar{flex-wrap:wrap;row-gap:6px}
+  .steps{order:3;flex:1 1 100%;justify-content:flex-start}
+  .step{flex:0 0 30px}
+}
 /* Print: twelve parts plus the other columns must fit on one A4 landscape page */
 @media print{
   table.res{font-size:8pt;table-layout:fixed;width:100%}
