@@ -515,7 +515,8 @@ input.box.hh,input.box.mm{width:3.2em}
 .ck:active{transform:translateY(1px)}
 .ck.op{background:var(--paper);color:var(--accent)}
 .ck.fn{background:var(--paper);font-size:.95rem}
-.ck.eq{background:var(--accent);border-color:var(--accent);color:#fff;grid-column:span 2}
+.ck.eq{background:var(--accent);border-color:var(--accent);color:#fff}
+.ck.dms{font-size:1.15rem;letter-spacing:.04em}
 .ck.clr{color:var(--bad)}
 @media (max-width:560px){
   .calc{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;border-radius:16px 16px 0 0;border-bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));animation:calcUp .22s ease-out}
@@ -662,7 +663,7 @@ input.box.hh,input.box.mm{width:3.2em}
     <button class="ck" type="button" data-k="7">7</button><button class="ck" type="button" data-k="8">8</button><button class="ck" type="button" data-k="9">9</button><button class="ck op" type="button" data-k="×" aria-label="Multiply">×</button><button class="ck fn" type="button" data-k="√" aria-label="Square root">√</button>
     <button class="ck" type="button" data-k="4">4</button><button class="ck" type="button" data-k="5">5</button><button class="ck" type="button" data-k="6">6</button><button class="ck op" type="button" data-k="−" aria-label="Minus">−</button><button class="ck fn" type="button" data-k="²" aria-label="Squared">x²</button>
     <button class="ck" type="button" data-k="1">1</button><button class="ck" type="button" data-k="2">2</button><button class="ck" type="button" data-k="3">3</button><button class="ck op" type="button" data-k="+" aria-label="Plus">+</button><button class="ck fn" type="button" data-k="⁄" aria-label="Fraction">a/b</button>
-    <button class="ck" type="button" data-k="0">0</button><button class="ck" type="button" data-k=".">.</button><button class="ck fn" type="button" data-k="%" aria-label="Percent to decimal">%</button><button class="ck eq" type="button" data-k="=" aria-label="Equals">=</button>
+    <button class="ck" type="button" data-k="0">0</button><button class="ck" type="button" data-k=".">.</button><button class="ck fn" type="button" data-k="%" aria-label="Percent to decimal">%</button><button class="ck fn dms" type="button" data-k="DMS" aria-label="Degrees minutes seconds">°′″</button><button class="ck eq" type="button" data-k="=" aria-label="Equals">=</button>
   </div>
 </div>
 
@@ -2198,7 +2199,8 @@ function onSendStatus(sent) {
 /* ---------- Calculator ----------
    For working out only: it never fills in or marks answers, and nothing from it is sent.
    Keys: numbers, + − × ÷, brackets, x² (squares what's before it), √ (square root of what follows),
-   a/b (a fraction such as 3⁄4, worked out as a decimal), % (turns the number on screen into a decimal: 45 → 0.45). */
+   a/b (a fraction such as 3⁄4, worked out as a decimal), % (turns the number on screen into a decimal: 45 → 0.45),
+   °′″ (types 2°30′15″ like a Casio; straight after = it switches the answer between a decimal and °′″). */
 const calc = { expr: "", out: "0", fresh: false };
 // Work out an expression typed with the calculator's own symbols. Returns a number, or null if it doesn't make sense.
 function calcEval(src) {
@@ -2212,6 +2214,11 @@ function calcEval(src) {
     if (c === "−" || c === "-") { i++; const v = power(); return v === null ? null : -v; }
     let v = num(); if (v === null) return null;
     if (peek() === "⁄") { i++; const d = num(); if (d === null || d === 0) return null; v = v / d; } // a fraction binds tightly: 3⁄4
+    else if (peek() === "°") { // degrees (or hours) - minutes - seconds: 2°30′15″
+      i++;
+      const part = (mark, div) => { const at = i, n = num(); if (n !== null && peek() === mark) { i++; v += n / div; return true; } i = at; return false; };
+      part("′", 60); part("″", 3600);
+    }
     return v;
   }
   function power() { let v = atom(); while (v !== null && peek() === "²") { i++; v = v * v; } return v; }
@@ -2242,11 +2249,34 @@ function calcFmt(v) {
   if (/e/.test(s)) s = v.toPrecision(6);
   return s.replace("-", "−");
 }
+function calcDMS(v) {
+  if (v === null) return "Error";
+  const neg = v < 0; let a = Math.abs(v), d = Math.floor(a + 1e-9), m = Math.floor((a - d) * 60 + 1e-7);
+  let sec = Math.round(((a - d) * 3600 - m * 60) * 100) / 100;
+  if (sec >= 60) { sec -= 60; m++; } if (m >= 60) { m -= 60; d++; }
+  return (neg ? "−" : "") + d + "°" + m + "′" + String(parseFloat(sec.toFixed(2))) + "″";
+}
 function calcShow() { $("calcExpr").textContent = calc.expr.replace(/⁄/g, "/"); $("calcOut").textContent = calc.out; }
 function calcKey(k) {
   if (k === "C") { calc.expr = ""; calc.out = "0"; calc.fresh = false; return calcShow(); }
   if (k === "DEL") { if (calc.fresh) { calc.fresh = false; } calc.expr = calc.expr.slice(0, -1); return calcPreview(); }
-  if (k === "=") { const v = calcEval(calc.expr); calc.out = calcFmt(v); if (v !== null) { calc.expr = calc.out === "0" ? "" : calc.out.replace("−", "−"); calc.fresh = true; } return calcShow(); }
+  if (k === "=") {
+    const v = calcEval(calc.expr), dms = /°/.test(calc.expr); // sums with °′″ times answer in °′″, like a Casio
+    calc.out = dms ? calcDMS(v) : calcFmt(v);
+    if (v !== null) { calc.val = v; calc.expr = calc.out === "0" ? "" : calc.out; calc.fresh = true; }
+    return calcShow();
+  }
+  if (k === "DMS") {
+    if (calc.fresh && calc.val !== undefined) { // straight after =, switch the answer between decimal and °′″
+      calc.out = /°/.test(calc.out) ? calcFmt(calc.val) : calcDMS(calc.val);
+      calc.expr = calc.out === "0" ? "" : calc.out; return calcShow();
+    }
+    const m = /(\d*\.?\d+|\d+\.?)$/.exec(calc.expr); if (!m) return;
+    const before = calc.expr.slice(0, m.index);
+    const mark = /°$/.test(before) ? "′" : /′$/.test(before) ? "″" : /[″⁄]$/.test(before) ? "" : "°";
+    if (mark) calc.expr += mark;
+    return calcPreview();
+  }
   if (k === "%") { // the number on screen becomes a decimal: 45 → 0.45
     const m = /(\d*\.?\d+|\d+\.?)$/.exec(calc.expr);
     if (m) { calc.expr = calc.expr.slice(0, m.index) + calcFmt(parseFloat(m[0]) / 100); calc.fresh = false; }
@@ -2258,7 +2288,7 @@ function calcKey(k) {
   calc.expr = (calc.expr + k).slice(0, 80);
   calcPreview();
 }
-function calcPreview() { const v = calcEval(calc.expr); calc.out = calc.expr === "" ? "0" : v === null ? calc.out : calcFmt(v); calcShow(); }
+function calcPreview() { const v = calcEval(calc.expr); calc.out = calc.expr === "" ? "0" : v === null ? calc.out : /°/.test(calc.expr) ? calcDMS(v) : calcFmt(v); calcShow(); }
 let calcPos = null;
 function calcPlace() {
   const c = $("calc");
@@ -2276,7 +2306,7 @@ if (MODE === "student") {
   $("calcKeys").addEventListener("click", e => { const b = e.target.closest(".ck"); if (b) calcKey(b.dataset.k); });
   // Keyboard on a laptop, only while the calculator has focus (answer boxes are never affected)
   $("calc").addEventListener("keydown", e => {
-    const map = { "*": "×", "x": "×", "/": "÷", "-": "−", "+": "+", "(": "(", ")": ")", ".": ".", "%": "%", "Enter": "=", "=": "=", "Backspace": "DEL", "Delete": "C", "^": "²" };
+    const map = { "*": "×", "x": "×", "/": "÷", "-": "−", "+": "+", "(": "(", ")": ")", ".": ".", "%": "%", "Enter": "=", "=": "=", "Backspace": "DEL", "Delete": "C", "^": "²", "'": "DMS" };
     if (e.key === "Escape") { calcClose(); return; }
     if (e.key === " ") return; // Space presses the focused key
     const k = /^\d$/.test(e.key) ? e.key : map[e.key];
