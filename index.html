@@ -456,12 +456,6 @@ input.box.wide{width:5.6em}
   .steps{flex:0 1 auto;min-width:0;gap:4px}
   .step{flex:0 1 auto;width:30px;min-width:22px;height:auto;aspect-ratio:1/1}
 }
-/* Small tablet width: circles move to their own row underneath */
-@media (min-width:561px) and (max-width:999px) and (min-height:501px){
-  .top .bar{flex-wrap:wrap;row-gap:6px}
-  .steps{order:3;flex:1 1 100%;justify-content:flex-start}
-  .step{flex:0 0 30px}
-}
 /* Print: twelve parts plus the other columns must fit on one A4 landscape page */
 @media print{
   table.res{font-size:8pt;table-layout:fixed;width:100%}
@@ -471,6 +465,66 @@ input.box.wide{width:5.6em}
   table.res th:first-child,table.res td.name{width:13%}
   table.res td.status,table.res th:nth-last-child(3){width:8%}
 }
+/* ---------- Saved classes (teacher) ---------- */
+.t-warn{color:var(--bad);font-weight:500}
+.linkbtn{font:inherit;color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+#tSaved h2{font-size:1.15rem;margin-top:8px}
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:10px}
+.saved-btn{display:grid;gap:2px;text-align:left;font:500 .95rem var(--f-body);color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.saved-btn b{font-family:var(--f-display);font-size:1.1rem}
+.saved-btn:hover{border-color:var(--accent)}
+/* ---------- Dropdowns beside answer boxes (am/pm, units) ---------- */
+select.box{font:600 1rem var(--f-body);font-size:16px;padding:6px 6px;min-height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
+select.box:focus{border-color:var(--accent)}
+select.box.okc{border-color:var(--ok);background:var(--ok-soft)}
+select.box.badc{border-color:var(--bad);background:var(--bad-soft)}
+select.box.missing{outline:none;border-color:var(--miss);background:var(--miss-soft)}
+input.box.hh,input.box.mm{width:3.2em}
+.colon{font-weight:700;color:var(--muted)}
+/* ---------- Top banner, final rules ----------
+   Laptop and tablet widths: always one row. If the twelve circles run out of room, their strip slides sideways.
+   Upright phone: two rows (name, status and circles / timer and End my task). */
+.steps{position:relative}
+@media (min-width:561px) and (min-height:501px){
+  .top .bar{flex-wrap:nowrap}
+  .steps{order:0;flex:0 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;justify-content:flex-start;padding:2px}
+}
+@media (max-width:560px){
+  .top .bar{flex-wrap:wrap;row-gap:6px}
+  .who{order:1;flex:0 0 auto}
+  .live-stat{order:2;flex:0 0 auto}
+  .steps{order:3;flex:1 1 0;min-width:0;overflow-x:auto;overflow-y:hidden;gap:3px;justify-content:flex-start;scrollbar-width:none;padding:2px}
+  .steps::-webkit-scrollbar{display:none}
+  .step{flex:0 0 26px;width:26px;height:26px;max-width:none;aspect-ratio:auto}
+  .tr-end{order:4;flex:1 1 100%}
+}
+/* ---------- Calculator ---------- */
+.calc-open{font:600 .85rem var(--f-body);color:var(--accent);background:var(--surface);border:1.5px solid var(--accent);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-self:start}
+.calc-open:hover{background:var(--accent-soft,var(--paper))}
+.calc{position:fixed;z-index:60;width:300px;max-width:calc(100vw - 16px);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);display:grid;gap:8px;padding:0 12px 12px;touch-action:none}
+.calc[hidden]{display:none}
+.calc-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 2px;cursor:grab;user-select:none;font:700 .95rem var(--f-display)}
+.calc-bar:active{cursor:grabbing}
+.calc-bar .grip{color:var(--muted);font-weight:500;font-size:.8rem}
+.calc-x{font:600 1.1rem var(--f-body);width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.calc-screen{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums;min-height:64px;display:grid;align-content:end;overflow:hidden}
+.calc-expr{font:500 .95rem var(--f-body);color:var(--muted);min-height:1.4em;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.calc-out{font:700 1.5rem var(--f-body);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.calc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ck{font:600 1.05rem var(--f-body);min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;padding:0}
+.ck:active{transform:translateY(1px)}
+.ck.op{background:var(--paper);color:var(--accent)}
+.ck.fn{background:var(--paper);font-size:.95rem}
+.ck.eq{background:var(--accent);border-color:var(--accent);color:#fff;grid-column:span 2}
+.ck.clr{color:var(--bad)}
+@media (max-width:560px){
+  .calc{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-width:none;border-radius:16px 16px 0 0;border-bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));animation:calcUp .22s ease-out}
+  .calc-bar{cursor:default}
+  .calc-bar .grip{display:none}
+  body.calc-on #app{padding-bottom:380px}
+}
+@keyframes calcUp{from{transform:translateY(100%)}to{transform:none}}
+@media print{.calc,.calc-open{display:none!important}}
 </style>
 
 </head>
@@ -546,21 +600,23 @@ input.box.wide{width:5.6em}
   <section id="t-setup">
     <div class="hero">
       <h1>Time and Motion Revision</h1>
-      <p class="muted">Teacher screen. Start a session for your class, share the student link, and watch results arrive live on this screen.</p>
+      <p class="muted">Teacher screen. Start a class (or open a saved one), share the student link, and watch results arrive live on this screen.</p>
     </div>
     <div class="panel">
       <div class="panel-head"><h2>Start a class</h2><p class="muted">Type your class, then press Start.</p></div>
       <form class="form" id="tForm" autocomplete="off">
         <div class="field"><label for="tcl">Class</label><input id="tcl" maxlength="20" placeholder="Year.Class (e.g. 9.1)"></div>
       </form>
-      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class. Results pass through Firebase and are deleted as soon as they arrive.</p>
-      <p class="muted" id="expiredMsg" role="status" hidden>The last class's results were removed automatically after 14 days.</p>
+      <p class="muted">Results stay on this laptop until you press <strong>Clear</strong>, or for 14 days after you start the class.<br>Results pass through Firebase and are deleted as soon as they arrive.</p>
+      <p class="muted" id="expiredMsg" role="status" hidden></p>
       <div class="nav"><span></span><button class="btn primary" id="tStart" disabled>Start</button></div>
+      <div id="tSaved"></div>
     </div>
   </section>
 
   <section id="t-live" hidden style="display:grid;gap:18px">
     <div class="panel no-print">
+      <div class="nav"><button class="btn" id="tBack" type="button">← All classes</button></div>
       <div class="panel-head"><span class="eyebrow">Student link</span><h2 id="tLinkTitle">Share this link with your class</h2>
         <p class="muted">Display this link or paste it into Teams, Connect or OneNote. Keep this tab open during the lesson.</p></div>
       <div class="link-row">
@@ -568,13 +624,17 @@ input.box.wide{width:5.6em}
         <button class="btn primary" id="copyBtn" type="button">Copy</button>
         <span class="copy-msg" id="copyMsg" role="status"></span>
       </div>
+      <p class="t-warn" id="tTaken" role="alert" hidden>This class's link belongs to another browser or laptop, so results can't come here. Open the class in the browser you started it in, or <button class="linkbtn" id="newRoomBtn" type="button">make a new link</button> (students would need the new link).</p>
+      <p class="t-warn" id="tOff" role="status" hidden>Can't reach Firebase (the live results service). Check this laptop is online. Results will arrive once it reconnects.</p>
+      <p class="muted" id="tLeft"></p>
+      <p class="muted">Next lesson, open this class again from your saved classes and share the same link.</p>
     </div>
 
     <div class="panel">
       <div class="print-title" id="printTitle"></div>
       <div class="res-head no-print">
         <h2 id="tResTitle">Live results</h2>
-        <span class="counts" id="counts">0 joined · 0 finished</span>
+        <span class="counts" id="counts">0 students · 0 finished</span>
         <span class="conn wait" id="conn" role="status"><span class="dot"></span><span id="connText">Connecting…</span></span>
       </div>
       <div class="res-wrap"><table class="res" id="resTable"></table></div>
@@ -583,7 +643,6 @@ input.box.wide{width:5.6em}
         <button class="btn" id="dlBtn" type="button">Download results</button>
         <button class="btn" id="printBtn" type="button">Print</button>
         <button class="btn danger" id="clearBtn" type="button">Clear</button>
-        <button class="btn" id="newRoomBtn" type="button" hidden>Start with a new room code</button>
       </div>
       <div class="confirm no-print" id="clearConfirm" hidden>
         <span>Clear all results for this class? This cannot be undone. Download them first if you need them.</span>
@@ -594,6 +653,19 @@ input.box.wide{width:5.6em}
   </section>
 </main>
 
+<!-- ================= CALCULATOR (student page) ================= -->
+<div class="calc" id="calc" role="dialog" aria-label="Calculator" tabindex="-1" hidden>
+  <div class="calc-bar" id="calcBar"><span>Calculator <span class="grip">· drag to move</span></span><button class="calc-x" id="calcClose" type="button" aria-label="Close calculator">✕</button></div>
+  <div class="calc-screen"><div class="calc-expr" id="calcExpr" aria-hidden="true"></div><div class="calc-out" id="calcOut" role="status" aria-live="polite">0</div></div>
+  <div class="calc-keys" id="calcKeys">
+    <button class="ck clr" type="button" data-k="C" aria-label="Clear">C</button><button class="ck fn" type="button" data-k="DEL" aria-label="Delete">⌫</button><button class="ck fn" type="button" data-k="(">(</button><button class="ck fn" type="button" data-k=")">)</button><button class="ck op" type="button" data-k="÷" aria-label="Divide">÷</button>
+    <button class="ck" type="button" data-k="7">7</button><button class="ck" type="button" data-k="8">8</button><button class="ck" type="button" data-k="9">9</button><button class="ck op" type="button" data-k="×" aria-label="Multiply">×</button><button class="ck fn" type="button" data-k="√" aria-label="Square root">√</button>
+    <button class="ck" type="button" data-k="4">4</button><button class="ck" type="button" data-k="5">5</button><button class="ck" type="button" data-k="6">6</button><button class="ck op" type="button" data-k="−" aria-label="Minus">−</button><button class="ck fn" type="button" data-k="²" aria-label="Squared">x²</button>
+    <button class="ck" type="button" data-k="1">1</button><button class="ck" type="button" data-k="2">2</button><button class="ck" type="button" data-k="3">3</button><button class="ck op" type="button" data-k="+" aria-label="Plus">+</button><button class="ck fn" type="button" data-k="⁄" aria-label="Fraction">a/b</button>
+    <button class="ck" type="button" data-k="0">0</button><button class="ck" type="button" data-k=".">.</button><button class="ck fn" type="button" data-k="%" aria-label="Percent to decimal">%</button><button class="ck eq" type="button" data-k="=" aria-label="Equals">=</button>
+  </div>
+</div>
+
 <script>
 /* ---------- Settings ---------- */
 const TASK_SLUG = "time-and-motion-revision"; // also the GitHub repository name
@@ -601,46 +673,47 @@ const TASK_TITLE = "Time and Motion Revision";
 const SUGGESTED_MINUTES = 40;
 const PART_NAMES = ["Units", "Time forms", "12/24-hour", "Timetables", "Tide & sun", "Scales", "Scales+", "Routes", "Speed", "D–T graphs", "D–T graphs+", "Avg speed"];
 
-/* ---------- Which page: no room code = teacher screen; ?room=… = student page ---------- */
+const $ = id => document.getElementById(id);
+
+/* =====================================================================
+   LIVE CONNECTION (standard review-task code, unchanged: Firebase "reviews" area,
+   saved classes, one row per student, resume after a refresh, sending)
+   ===================================================================== */
+// Live connection, saved classes, retakes and resume for review tasks.
+// Paste into the task's inline <script> (it is not a separate file on GitHub). No Firebase SDK, no PeerJS.
+// The page must define, before this code:
+//   TASK_SLUG   the repository name, e.g. "surds-review"
+//   PART_NAMES  short part names, e.g. ["Simplify", "Expand"]
+// and these hooks (they draw the screen; this file never touches the page itself):
+//   onTable()              teacher: redraw the results table from TS
+//   onConn(state)          teacher: "wait" | "live" | "off" | "taken"
+//   onExpired(classes)     teacher: class names just removed after 14 days
+//   onSendStatus(sent)     student: true = the teacher's screen has everything for this attempt
+
+/* ---------- Shared ---------- */
+const FB = { key: "AIzaSyB6j84RQmvP6kDgtduqy1A6cVq-6mCDUVI", db: "https://dw-maths-live-default-rtdb.asia-southeast1.firebasedatabase.app", path: "reviews" };
+const AUTH_URL = "https://identitytoolkit.googleapis.com/v1/", TOKEN_URL = "https://securetoken.googleapis.com/v1/";
 const params = new URLSearchParams(location.search);
 const ROOM = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
 const LINK_CLASS = (params.get("class") || "").trim().slice(0, 20);
 const MODE = ROOM ? "student" : "teacher";
-const $ = id => document.getElementById(id);
+const DAY_MS = 24 * 60 * 60 * 1000, KEEP_MS = 14 * DAY_MS;
 
-/* ---------- Saved in this browser only (wrapped so blocked storage never breaks the page) ---------- */
+// All dw-maths.github.io tasks share one browser storage, so every key starts with TASK_SLUG + ":".
 const store = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+  keys(prefix) { try { return Object.keys(localStorage).filter(k => k.startsWith(prefix)); } catch (e) { return []; } }
 };
-// Results stay on this laptop until Clear, or for 14 days after the class started.
-const KEEP_MS = 14 * 24 * 60 * 60 * 1000;
-function purgeExpired() {
-  let removedCurrent = false;
-  try {
-    const now = Date.now(), cur = store.get(TASK_SLUG + ":current-room");
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith(TASK_SLUG + ":room:")) {
-        const v = store.get(k);
-        if (!v || typeof v.created !== "number" || now - v.created > KEEP_MS) {
-          localStorage.removeItem(k);
-          if (MODE === "teacher") tFbDel(v && v.room ? v.room : k.split(":").pop());
-          if (v && v.room === cur) removedCurrent = true;
-        }
-      } else if (k.startsWith(TASK_SLUG + ":outbox:")) {
-        const v = store.get(k);
-        if (!v || typeof v.savedAt !== "number" || now - v.savedAt > KEEP_MS) localStorage.removeItem(k);
-      }
-    });
-    if (cur && !store.get(TASK_SLUG + ":room:" + cur)) localStorage.removeItem(TASK_SLUG + ":current-room");
-  } catch (e) {}
-  return removedCurrent;
+const ID_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
+function randCode(n) {
+  const r = new Uint32Array(n);
+  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 1e9); }
+  return Array.from(r, x => ID_ABC[x % ID_ABC.length]).join("");
 }
-// Live connection: Firebase Realtime Database over plain HTTPS, so it works across the staff and student wireless networks.
-// Students post their results; the teacher's screen reads them and deletes each one as soon as it arrives.
-const FB = { key: "AIzaSyB6j84RQmvP6kDgtduqy1A6cVq-6mCDUVI", db: "https://dw-maths-live-default-rtdb.asia-southeast1.firebasedatabase.app", path: "tmr" };
-const AUTH_URL = "https://identitytoolkit.googleapis.com/v1/", TOKEN_URL = "https://securetoken.googleapis.com/v1/";
+const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
+
 function fbUrl(p, tok) { return FB.db + "/" + FB.path + "/" + p + ".json" + (tok ? "?auth=" + encodeURIComponent(tok) : ""); }
 async function fbReq(method, p, body, tok) {
   const o = { method, cache: "no-store" }; if (body !== undefined) o.body = JSON.stringify(body);
@@ -648,85 +721,62 @@ async function fbReq(method, p, body, tok) {
   if (!r.ok) { const e = new Error("fb " + r.status); e.status = r.status; throw e; }
   return r.json();
 }
-function fbMsg(d) { const p = JSON.stringify(d); return p.length < 5900 ? { p, t: Date.now() } : null; }
-const liveLibReady = () => true;
-const ID_ABC = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
-function uid(n) { const r = new Uint32Array(n); try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < n; i++) r[i] = Math.floor(Math.random() * 1e9); } let s = ""; for (let i = 0; i < n; i++) s += ID_ABC[r[i] % ID_ABC.length]; return s; }
+function fbMsg(d, max = 5900) { const p = JSON.stringify(d); return p.length < max ? { p, t: Date.now() } : null; }
 
-/* =====================================================================
-   TEACHER SCREEN
-   ===================================================================== */
-const CUR_KEY = TASK_SLUG + ":current-room";
-const roomKey = r => TASK_SLUG + ":room:" + r;
-let TS = null;                 // { room, cls, created, rows: { key: row } }
-let tRetry = 0, tTimer = null;
+/* ---------- Teacher: classes saved in this browser ---------- */
+const CUR_KEY = TASK_SLUG + ":current-room", roomKey = r => TASK_SLUG + ":room:" + r;
+const T_AUTH = TASK_SLUG + ":fb-auth", T_DEL = TASK_SLUG + ":fb-delete";
+let TS = null; // the open class: { room, cls, created, rows: { nameKey: row } }
+let tRetry = 0, tTimer = null, tES = null, tTok = null, tTokExp = 0;
+const tSeen = {};
 
-function newRoomCode() {
-  const A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
-  let s = "";
-  const r = new Uint32Array(6);
-  try { crypto.getRandomValues(r); } catch (e) { for (let i = 0; i < 6; i++) r[i] = Math.floor(Math.random() * 1e9); }
-  for (let i = 0; i < 6; i++) s += A[r[i] % A.length];
-  return s;
+function saveTS() { if (TS) { store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); } }
+function savedClasses() { return store.keys(TASK_SLUG + ":room:").map(k => store.get(k)).filter(v => v && v.room && v.rows).sort((a, b) => b.created - a.created); }
+function studentLink() { return location.origin + location.pathname + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls); }
+function startClass(cls) { TS = { room: randCode(6), cls: String(cls).trim().slice(0, 20), created: Date.now(), rows: {} }; saveTS(); tRetry = 0; tListen(); }
+function openClass(room) { const v = store.get(roomKey(room)); if (!v) return false; TS = v; saveTS(); tRetry = 0; tListen(); return true; }
+function closeClass() { tStop(); TS = null; store.del(CUR_KEY); } // "All classes": results stay saved
+function clearClass() { if (!TS) return; const r = TS.room; closeClass(); store.del(roomKey(r)); tFbDel(r); }
+function newLink() { if (!TS) return; const old = TS.room; TS.room = randCode(6); saveTS(); store.del(roomKey(old)); tFbDel(old); tRetry = 0; tListen(); } // keeps the results and the start date
+function purgeClasses() {
+  const gone = [];
+  store.keys(TASK_SLUG + ":room:").forEach(k => {
+    const v = store.get(k);
+    if (v && typeof v.created === "number" && Date.now() - v.created <= KEEP_MS) return;
+    store.del(k); tFbDel(k.split(":").pop()); if (v && v.cls) gone.push(v.cls);
+  });
+  if (TS && !store.get(roomKey(TS.room))) closeClass();
+  if (gone.length) onExpired(gone);
 }
-function saveTS() { if (!TS) return; store.set(roomKey(TS.room), TS); store.set(CUR_KEY, TS.room); }
-const nameKey = n => String(n || "").trim().replace(/\s+/g, " ").toLowerCase();
-const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
-const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
-const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
-const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+function teacherInit() { // call once when MODE === "teacher"; reopens the class that was open before a refresh
+  purgeClasses(); tFbDelRun();
+  setInterval(() => { purgeClasses(); tFbDelRun(); }, 60 * 1000);
+  const cur = store.get(CUR_KEY); if (cur) openClass(cur);
+}
 
-function studentLink() {
-  const base = (location.origin && location.origin !== "null" ? location.origin + location.pathname : location.href.split(/[?#]/)[0]);
-  return base + "?room=" + TS.room + "&class=" + encodeURIComponent(TS.cls);
+/* ---------- Teacher: one row per student (first name, any device), showing the latest attempt ---------- */
+function storeProgress(d) {
+  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40); if (!name) return;
+  const key = nameKey(name), now = Date.now(), att = String(d.id || "").slice(0, 40), seq = Number(d.seq) || 0;
+  const started = typeof d.startedAt === "number" ? Math.min(d.startedAt, now) : now;
+  const blank = () => ({ parts: PART_NAMES.map(() => null), overall: null, finished: false, endedEarly: false, submittedAt: null, seq: 0 });
+  let row = TS.rows[key];
+  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
+  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts++; }
+  if (att !== row.attempt) {
+    if (row.attempt && started < row.attemptStart) { saveTS(); onTable(); return; } // an older attempt arriving late: counted, not shown
+    Object.assign(row, blank(), { attempt: att, attemptStart: started });
+  } else if (seq <= row.seq) return; // a resend, or an older update arriving late
+  const ok = v => typeof v === "number" && v >= 0 && v <= 1;
+  row.name = name; row.seq = seq;
+  row.parts = PART_NAMES.map((_, i) => (Array.isArray(d.parts) && ok(d.parts[i]) ? d.parts[i] : null));
+  row.overall = ok(d.overall) ? d.overall : null;
+  row.finished = !!d.finished; row.endedEarly = !!(d.finished && d.endedEarly);
+  row.submittedAt = d.finished ? (typeof d.submittedAt === "number" ? d.submittedAt : now) : null;
+  saveTS(); onTable();
 }
 
-function teacherInit() {
-  $("teacher").hidden = false;
-  if (purgeExpired()) $("expiredMsg").hidden = false;
-  tFbDelRun();
-  setInterval(() => { if (TS && typeof TS.created === "number" && Date.now() - TS.created > KEEP_MS) { endClass(); $("expiredMsg").hidden = false; } }, 60 * 1000);
-  const cur = store.get(CUR_KEY);
-  const saved = cur ? store.get(roomKey(cur)) : null;
-  if (saved && saved.room && saved.rows) { TS = saved; showLive(); } else showSetup();
-}
-function showSetup() {
-  $("t-setup").hidden = false; $("t-live").hidden = true;
-  $("tcl").value = ""; $("tStart").disabled = true;
-}
-$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
-$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
-$("tStart").addEventListener("click", () => {
-  const cls = $("tcl").value.trim().slice(0, 20);
-  if (!cls) return;
-  TS = { room: newRoomCode(), cls, created: Date.now(), rows: {} };
-  $("expiredMsg").hidden = true;
-  saveTS(); showLive();
-});
-function showLive() {
-  $("t-setup").hidden = true; $("t-live").hidden = false;
-  $("linkOut").value = studentLink();
-  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
-  $("tResTitle").textContent = "Live results · " + TS.cls;
-  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
-  $("newRoomBtn").hidden = true;
-  renderTable();
-  startTeacherLive();
-}
-$("copyBtn").addEventListener("click", () => {
-  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
-  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
-  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
-});
-
-function setConn(state, text) {
-  const c = $("conn");
-  c.className = "conn " + ({ live: "live", wait: "wait", bad: "bad" }[state] || "wait");
-  $("connText").textContent = text;
-}
-// This laptop signs in to Firebase anonymously (no account needed) so only it can read and delete its class's results.
-const T_AUTH = TASK_SLUG + ":fb-auth", T_DEL = TASK_SLUG + ":fb-del";
-let tTok = null, tTokExp = 0, tES = null;
+/* ---------- Teacher: Firebase (anonymous sign-in, so only this browser can read and delete its classes) ---------- */
 async function tAuth() {
   if (tTok && Date.now() < tTokExp - 300000) return tTok;
   const a = store.get(T_AUTH);
@@ -740,16 +790,16 @@ async function tAuth() {
   const j = await r.json(); store.set(T_AUTH, { rt: j.refreshToken, uid: j.localId });
   tTok = j.idToken; tTokExp = Date.now() + (Number(j.expiresIn) || 3600) * 1000; return tTok;
 }
-function teacherBackoff() { return Math.min(30000, 2000 * 2 ** Math.min(tRetry, 4)); }
 function tStop() { clearTimeout(tTimer); if (tES) { try { tES.close(); } catch (e) {} tES = null; } }
-function tReply(room, dev, x) { const m = fbMsg(x); if (!m) return; tAuth().then(tok => fbReq("POST", room + "/out/" + dev, m, tok)).catch(() => {}); }
-const tSeen = {};
 function tHandle(room, key, msg) {
   if (!msg || !TS || TS.room !== room || tSeen[key]) return;
   tSeen[key] = 1;
   let d = null; try { d = JSON.parse(msg.p); } catch (e) {}
-  const dev = d && typeof d.device === "string" && /^[A-Z2-9]{10}$/.test(d.device) ? d.device : null;
-  if (d && dev) onStudentData({ send: x => tReply(room, dev, x) }, d);
+  if (d && d.type === "progress" && d.task === TASK_SLUG && /^[A-Z2-9]{10}$/.test(d.device || "")) {
+    storeProgress(d);
+    const m = fbMsg({ type: "ack", id: d.id, seq: d.seq }, 1900);
+    tAuth().then(tok => fbReq("POST", room + "/out/" + d.device, m, tok)).catch(() => {});
+  }
   tAuth().then(tok => fbReq("DELETE", room + "/in/" + key, undefined, tok)).catch(() => { delete tSeen[key]; });
 }
 function tOnEv(es, room, e) {
@@ -760,35 +810,29 @@ function tOnEv(es, room, e) {
   if (!parts.length) { if (v.data && typeof v.data === "object") for (const k of Object.keys(v.data)) tHandle(room, k, v.data[k]); }
   else if (parts.length === 1 && e.type === "put" && v.data && typeof v.data === "object") tHandle(room, parts[0], v.data);
 }
-const OFF_MSG = "Can't reach Firebase. Check the internet connection. Trying again…";
-async function startTeacherLive() {
-  tStop(); if (!tRetry) setConn("wait", "Connecting…"); // while retrying, keep showing the red message
-  if (!TS) return;
-  const room = TS.room;
+async function tListen() {
+  tStop(); if (!TS) return;
+  if (!tRetry) onConn("wait");
+  const room = TS.room, here = () => TS && TS.room === room;
+  const later = () => { onConn("off"); tTimer = setTimeout(tListen, Math.min(30000, 2000 * 2 ** Math.min(tRetry++, 4))); };
   try {
-    const tok = await tAuth();
-    if (!TS || TS.room !== room) return;
-    const a = store.get(T_AUTH) || {};
-    try { await fbReq("PUT", room + "/owner", a.uid, tok); }
-    catch (e) { if (e.status === 401 || e.status === 403) { setConn("bad", "This class's link belongs to another browser or laptop. Press 'Start with a new room code' to make a new link."); $("newRoomBtn").hidden = false; return; } throw e; }
-    if (!TS || TS.room !== room) return;
-    $("newRoomBtn").hidden = true;
+    const tok = await tAuth(); if (!here()) return;
+    try { await fbReq("PUT", room + "/owner", (store.get(T_AUTH) || {}).uid, tok); }
+    catch (e) { if (here() && (e.status === 401 || e.status === 403)) { onConn("taken"); return; } throw e; }
+    if (!here()) return;
+    tStop();
     const es = new EventSource(fbUrl(room + "/in", tok)); tES = es;
-    es.addEventListener("open", () => { if (es !== tES) return; tRetry = 0; setConn("live", "Live: students can join"); });
+    es.addEventListener("open", () => { if (es === tES) { tRetry = 0; onConn("live"); } });
     es.addEventListener("put", e => tOnEv(es, room, e)); es.addEventListener("patch", e => tOnEv(es, room, e));
-    const again = d => { if (es !== tES) return; tStop(); setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, d); };
-    es.addEventListener("auth_revoked", () => { tTok = null; again(500); });
-    es.addEventListener("cancel", () => { tTok = null; again(3000); });
-    es.onerror = () => again(teacherBackoff(tRetry++));
-    tTimer = setTimeout(() => { if (es === tES) { tTok = null; startTeacherLive(); } }, Math.max(60000, tTokExp - Date.now() - 360000));
-  } catch (e) {
-    if (!TS || TS.room !== room) return;
-    setConn("bad", OFF_MSG); tTimer = setTimeout(startTeacherLive, teacherBackoff(tRetry++));
-  }
+    const drop = () => { if (es !== tES) return; tStop(); later(); };
+    es.addEventListener("auth_revoked", () => { tTok = null; drop(); });
+    es.addEventListener("cancel", () => { tTok = null; drop(); });
+    es.onerror = drop;
+    tTimer = setTimeout(() => { if (es === tES) { tTok = null; tListen(); } }, Math.max(60000, tTokExp - Date.now() - 360000));
+  } catch (e) { if (here()) later(); }
 }
-window.addEventListener("online", () => { if (MODE === "teacher" && TS && !tES) { tRetry = 0; startTeacherLive(); } });
-// Remove a class from Firebase (Clear, new room code, or 14-day removal); retried later if offline.
-function tFbDel(room) { if (!room || !/^[A-Z2-9]{6}$/.test(room)) return; const L = store.get(T_DEL) || []; if (L.indexOf(room) < 0) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
+// Remove a class from Firebase (Clear, new link or 14-day removal); retried later if this laptop is offline.
+function tFbDel(room) { if (!/^[A-Z2-9]{6}$/.test(room || "")) return; const L = store.get(T_DEL) || []; if (!L.includes(room)) { L.push(room); store.set(T_DEL, L); } tFbDelRun(); }
 async function tFbDelRun() {
   const L = store.get(T_DEL) || []; if (!L.length) return;
   let tok; try { tok = await tAuth(); } catch (e) { return; }
@@ -796,43 +840,150 @@ async function tFbDelRun() {
   for (const room of L.slice()) { try { await fbReq("DELETE", room, undefined, tok); done(room); } catch (e) { if (e.status === 401 || e.status === 403) done(room); } }
 }
 
-$("newRoomBtn").addEventListener("click", () => {
-  if (!TS) return;
-  const old = TS.room;
-  TS.room = newRoomCode();
-  store.del(roomKey(old)); saveTS(); tFbDel(old);
-  tRetry = 0; showLive();
+/* ---------- Student: attempt, resume after a refresh, timer that ignores time away ---------- */
+const DEVICE_KEY = TASK_SLUG + ":device", OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
+const resumeKey = name => TASK_SLUG + ":resume:" + ROOM + ":" + nameKey(name);
+const deviceId = (() => { if (MODE !== "student") return ""; const d = store.get(DEVICE_KEY); if (typeof d === "string" && /^[A-Z2-9]{10}$/.test(d)) return d; const n = randCode(10); store.set(DEVICE_KEY, n); return n; })();
+let AT = null; // this attempt: { id, name, cls, startedAt, seq, activeMs, answers, savedAt }
+let runFrom = 0;
+// Press Start: returns the saved answers to put back (same device, same first name, not finished), or null for a new attempt.
+function beginAttempt(name, cls) {
+  const s = store.get(resumeKey(name));
+  const resumed = !!(s && s.id && Date.now() - s.savedAt <= KEEP_MS);
+  AT = resumed ? s : { id: Date.now().toString(36) + randCode(6), startedAt: Date.now(), seq: 0, activeMs: 0, answers: null };
+  AT.name = String(name).trim(); AT.cls = cls; runFrom = Date.now();
+  return resumed ? AT.answers : null;
+}
+function activeMs() { return AT ? AT.activeMs + (runFrom ? Date.now() - runFrom : 0) : 0; }
+// Call after every answer change, every Check answers and from the 1-second tick (about every 5 s). answers = anything JSON.
+function saveResume(answers) {
+  if (!AT || !runFrom) return;
+  AT.activeMs = activeMs(); runFrom = Date.now(); AT.answers = answers; AT.savedAt = Date.now();
+  store.set(resumeKey(AT.name), AT);
+}
+function finishAttempt() { AT.activeMs = activeMs(); runFrom = 0; store.del(resumeKey(AT.name)); } // on Submit or End: nothing left to resume
+
+/* ---------- Student: sending (whole progress each time, kept and resent until the teacher's screen confirms) ---------- */
+let boxMem = {}, stBusy = false; const tries = {};
+function box() { return store.get(OUTBOX) || boxMem; }
+function setBox(b) { boxMem = b; store.set(OUTBOX, b); }
+function allSent() { return !AT || !box()[AT.id]; }
+// parts: 0-1 for each checked part, null if not checked. overall: null until finished.
+function sendProgress(parts, finished, endedEarly) {
+  const r4 = x => Math.round(x * 10000) / 10000, done = parts.filter(v => typeof v === "number");
+  const overall = finished && done.length ? r4(done.reduce((a, b) => a + b, 0) / done.length) : null; // average of the checked parts' percentages
+  const now = Date.now(), b = box();
+  b[AT.id] = { type: "progress", task: TASK_SLUG, id: AT.id, seq: ++AT.seq, device: deviceId, name: AT.name, cls: AT.cls, startedAt: AT.startedAt, parts: parts.map(v => (typeof v === "number" ? r4(v) : null)), overall, finished: !!finished, endedEarly: !!endedEarly, submittedAt: finished ? now : null, savedAt: now };
+  if (!finished) store.set(resumeKey(AT.name), Object.assign({}, AT, { savedAt: now }));
+  setBox(b); delete tries[AT.id]; onSendStatus(false); stTick();
+  return overall;
+}
+async function stTick() {
+  if (MODE !== "student" || stBusy || !/^[A-Z2-9]{6}$/.test(ROOM) || !Object.keys(box()).length) return;
+  stBusy = true;
+  try {
+    for (const o of Object.values(box())) {
+      const t = tries[o.id] || (tries[o.id] = { n: 0, next: 0 });
+      if (Date.now() < t.next) continue;
+      t.next = Date.now() + Math.min(30000, 8000 * 2 ** t.n++);
+      const m = fbMsg(o); if (m) try { await fbReq("POST", ROOM + "/in", m); } catch (e) {}
+    }
+    let got = null; try { got = await fbReq("GET", ROOM + "/out/" + deviceId); } catch (e) {}
+    for (const k of Object.keys(got || {})) {
+      let d = null; try { d = JSON.parse(got[k].p); } catch (e) {}
+      fbReq("DELETE", ROOM + "/out/" + deviceId + "/" + k).catch(() => {});
+      const b = box(); if (d && d.type === "ack" && b[d.id] && d.seq >= b[d.id].seq) { delete b[d.id]; setBox(b); }
+    }
+  } finally { stBusy = false; }
+  if (AT) onSendStatus(allSent());
+}
+function studentInit() { // call once when MODE === "student"; also sends anything left over from an earlier visit
+  store.keys(TASK_SLUG + ":resume:").forEach(k => { const v = store.get(k); if (!v || !(Date.now() - v.savedAt <= KEEP_MS)) store.del(k); });
+  store.keys(TASK_SLUG + ":outbox:").forEach(k => { const b = store.get(k) || {}; Object.keys(b).forEach(i => { if (!(Date.now() - b[i].savedAt <= KEEP_MS)) delete b[i]; }); if (Object.keys(b).length) store.set(k, b); else store.del(k); });
+  stTick(); setInterval(stTick, 2000);
+}
+window.addEventListener("online", () => {
+  if (MODE === "teacher") { if (TS) { tRetry = 0; tListen(); } tFbDelRun(); }
+  else { Object.keys(tries).forEach(k => delete tries[k]); stTick(); }
 });
 
-function onStudentData(conn, d) {
-  if (!d || d.type !== "progress" || !TS) return;
-  const name = String(d.name || "").trim().replace(/\s+/g, " ").slice(0, 40);
-  if (!name) return;
-  // One row per student, matched by first name on any device (capitals and extra spaces ignored).
-  // Each retake replaces the scores with the newest attempt; Attempts counts how many they have started.
-  const key = nameKey(name);
-  const now = Date.now();
-  const att = String(d.id || "").slice(0, 40);
-  const started = typeof d.startedAt === "number" ? d.startedAt : now;
-  const blank = () => ({ parts: PART_NAMES.map(() => null), overall: null, finished: false, endedEarly: false, submittedAt: null });
-  let row = TS.rows[key];
-  if (!row) row = TS.rows[key] = Object.assign({ name, joined: now, attempts: 0, seen: [], attempt: null, attemptStart: 0 }, blank());
-  if (!Array.isArray(row.seen)) row.seen = [];
-  if (!row.seen.includes(att)) { row.seen.push(att); if (row.seen.length > 50) row.seen.shift(); row.attempts = (row.attempts || 0) + 1; }
-  if (att !== row.attempt) {
-    if (row.attempt && started < row.attemptStart) { try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {} saveTS(); renderTable(); return; } // an older attempt: counted, but its scores are not shown
-    Object.assign(row, blank(), { attempt: att, attemptStart: started });
-  }
-  row.name = name;
-  (Array.isArray(d.parts) ? d.parts : []).slice(0, PART_NAMES.length).forEach((v, i) => { if (typeof v === "number" && v >= 0 && v <= 1) row.parts[i] = v; });
-  if (typeof d.overall === "number" && d.overall >= 0 && d.overall <= 1) row.overall = d.overall;
-  if (d.finished && d.endedEarly) row.endedEarly = true;
-  if (d.finished) { row.finished = true; if (!row.submittedAt) row.submittedAt = typeof d.submittedAt === "number" ? d.submittedAt : now; }
-  row.updated = now;
-  saveTS(); renderTable();
-  try { conn.send({ type: "ack", id: d.id, seq: d.seq }); } catch (e) {}
+
+/* =====================================================================
+   TEACHER SCREEN
+   ===================================================================== */
+const pctNum = v => (typeof v === "number" ? Math.round(v * 100) : null);
+const band = p => (p === null ? "" : p >= 76 ? "g" : p >= 50 ? "o" : "r");
+const timeStr = ms => { try { return new Date(ms).toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
+const dateStr = ms => { const d = new Date(ms); return String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + d.getFullYear(); };
+const dayStr = ms => { try { return new Date(ms).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return ""; } };
+const daysLeft = v => Math.max(0, Math.ceil((v.created + KEEP_MS - Date.now()) / DAY_MS));
+const leftTxt = v => { const d = daysLeft(v); return d <= 1 ? "Removed within a day" : "Removed in " + d + " days"; };
+const andList = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+
+// Hooks called by the live connection code
+function onTable() { if (TS && !$("t-live").hidden) renderTable(); }
+function onConn(state) {
+  const c = $("conn");
+  c.className = "conn " + (state === "live" ? "live" : state === "wait" ? "wait" : "bad");
+  $("connText").textContent = state === "live" ? "Live: students can join" : state === "wait" ? "Connecting…" : "Not connected";
+  $("tOff").hidden = state !== "off"; $("tTaken").hidden = state !== "taken";
+}
+function onExpired(classes) {
+  const m = $("expiredMsg");
+  m.textContent = "The results for " + andList(classes.map(c => "class " + c)) + " were removed automatically after 14 days.";
+  m.hidden = false;
+  if (!TS && MODE === "teacher" && !$("teacher").hidden) showSetup();
 }
 
+function showSetup() {
+  $("t-setup").hidden = false; $("t-live").hidden = true;
+  $("tcl").value = ""; $("tStart").disabled = true;
+  listSaved();
+}
+function listSaved() {
+  const box = $("tSaved"), list = savedClasses();
+  box.replaceChildren();
+  if (!list.length) return;
+  box.appendChild(el("h2", { text: "Your saved classes" }));
+  const wrap = el("div", { class: "saved-list" });
+  list.forEach(v => {
+    const rows = Object.values(v.rows || {});
+    const nFin = rows.filter(r => r.finished).length;
+    const b = el("button", { type: "button", class: "saved-btn" }, [
+      el("b", { text: "Class " + v.cls }),
+      el("span", { text: rows.length + (rows.length === 1 ? " student" : " students") + " · " + nFin + " finished" }),
+      el("span", { class: "muted", text: "Started " + dayStr(v.created) + " · " + leftTxt(v) })]);
+    b.addEventListener("click", () => { if (openClass(v.room)) { $("expiredMsg").hidden = true; showLive(); } else showSetup(); });
+    wrap.appendChild(b);
+  });
+  box.appendChild(wrap);
+}
+$("tcl").addEventListener("input", () => $("tStart").disabled = !$("tcl").value.trim());
+$("tForm").addEventListener("submit", e => { e.preventDefault(); if ($("tcl").value.trim()) $("tStart").click(); });
+$("tStart").addEventListener("click", () => {
+  const cls = $("tcl").value.trim().slice(0, 20);
+  if (!cls) return;
+  $("expiredMsg").hidden = true;
+  startClass(cls); showLive();
+});
+function showLive() {
+  if (!TS) { showSetup(); return; }
+  $("t-setup").hidden = true; $("t-live").hidden = false;
+  $("clearConfirm").hidden = true;
+  $("linkOut").value = studentLink();
+  $("tLinkTitle").textContent = "Share this link with " + TS.cls;
+  $("tResTitle").textContent = "Live results · " + TS.cls;
+  $("printTitle").textContent = TASK_TITLE + " · " + TS.cls + " · " + new Date().toLocaleDateString("en-AU");
+  $("tLeft").textContent = "Started " + dayStr(TS.created) + " · " + leftTxt(TS) + ".";
+  renderTable();
+}
+$("tBack").addEventListener("click", () => { closeClass(); showSetup(); });
+$("newRoomBtn").addEventListener("click", () => { newLink(); showLive(); });
+$("copyBtn").addEventListener("click", () => {
+  const txt = $("linkOut").value, done = () => { $("copyMsg").textContent = "Copied"; setTimeout(() => $("copyMsg").textContent = "", 2500); };
+  const fallback = () => { const i = $("linkOut"); i.focus(); i.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyMsg").textContent = "Select the link and copy it"; } };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+});
 // Sortable columns: 0 Name, 1-12 parts, 13 Overall, 14 Status, 15 Attempts, 16 Submitted.
 // First click ascending, next click descending, and so on. Blanks always go to the bottom.
 function sortKey(r, col) {
@@ -895,13 +1046,14 @@ function renderTable() {
   });
   t.appendChild(body);
   const fin = rows.filter(r => r.finished).length;
-  $("counts").textContent = rows.length + " joined · " + fin + " finished";
+  $("counts").textContent = rows.length + (rows.length === 1 ? " student · " : " students · ") + fin + " finished";
   $("emptyMsg").hidden = rows.length > 0;
 }
 
 $("dlBtn").addEventListener("click", () => {
   const rows = sortedRows();
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  // Text starting with = + - or @ gets an apostrophe so a spreadsheet never treats it as a formula.
+  const q = v => { let t = String(v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const header = ["Name", "Class"].concat(PART_NAMES.map((n, i) => "Part " + (i + 1) + " " + n + " (%)"), ["Overall (%)", "Status", "Attempts", "Time submitted"]);
   const lines = [header.map(q).join(",")];
   rows.forEach(r => {
@@ -911,7 +1063,7 @@ $("dlBtn").addEventListener("click", () => {
     cells.push(o === null ? (nd ? "not done" : "") : o, nd ? "Ended early" : r.finished ? "finished" : "in progress", r.attempts || 1, r.submittedAt ? timeStr(r.submittedAt) : "");
     lines.push(cells.map(q).join(","));
   });
-  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = el("a", { href: URL.createObjectURL(blob), download: TASK_TITLE + " - " + TS.cls.replace(/[\\/:*?"<>|]/g, "-") + " - " + dateStr(Date.now()) + ".csv" });
   document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -919,14 +1071,7 @@ $("dlBtn").addEventListener("click", () => {
 $("printBtn").addEventListener("click", () => window.print());
 $("clearBtn").addEventListener("click", () => { $("clearConfirm").hidden = false; $("clearYes").focus(); });
 $("clearNo").addEventListener("click", () => { $("clearConfirm").hidden = true; });
-$("clearYes").addEventListener("click", () => { endClass(); });
-function endClass() {
-  $("clearConfirm").hidden = true;
-  tStop();
-  if (TS) { store.del(roomKey(TS.room)); tFbDel(TS.room); }
-  store.del(CUR_KEY); TS = null;
-  showSetup();
-}
+$("clearYes").addEventListener("click", () => { $("clearConfirm").hidden = true; clearClass(); showSetup(); });
 
 /* =====================================================================
    STUDENT PAGE (the task)
@@ -980,7 +1125,7 @@ const U = t => el("span", { class: "unit", text: t });
 
 /* ---------- State ---------- */
 let endedEarly = false;
-let started = false, submitted = false, startTime = 0, endTime = 0;
+let started = false, submitted = false;
 const checked = {};
 const isLocked = p => submitted || !!checked[p];
 const Q = [];
@@ -1038,11 +1183,12 @@ function choice(p, host, opts, ans) {
   });
   host.appendChild(box);
   return { box, ok: () => v === ans, answered: () => v !== null,
+    save: () => v, load(x) { if (opts.includes(x)) { v = x; btns.forEach(([bb, vv]) => bb.setAttribute("aria-pressed", vv === v)); } },
     annotate() { btns.forEach(([b, val]) => { if (val === ans) b.classList.add("should"); else if (val === v) b.classList.add("wrong"); }); } };
 }
 function choiceItem(p, host, opts, ans, fbHost, fbHtml) {
   const c = choice(p, host, opts, ans);
-  return reg({ part: p, max: 1, mark: () => c.ok() ? 1 : 0, answered: c.answered, blanks: () => c.answered() ? [] : [c.box],
+  return reg({ part: p, max: 1, mark: () => c.ok() ? 1 : 0, answered: c.answered, blanks: () => c.answered() ? [] : [c.box], save: c.save, load: c.load,
     annotate(s) { c.annotate(); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
 }
 function multiItem(p, host, opts, answers, fbHost, fbHtml) {
@@ -1056,12 +1202,72 @@ function multiItem(p, host, opts, answers, fbHost, fbHtml) {
   host.appendChild(box);
   const ok = () => sel.size === answers.length && answers.every(a => sel.has(a));
   return reg({ part: p, max: 1, mark: () => ok() ? 1 : 0, answered: () => sel.size > 0, blanks: () => sel.size ? [] : [box],
+    save: () => [...sel], load(x) { if (Array.isArray(x)) { sel.clear(); x.forEach(o => { if (opts.includes(o)) sel.add(o); }); btns.forEach(([b, o]) => b.setAttribute("aria-pressed", sel.has(o))); } },
     annotate(s) { btns.forEach(([b, o]) => { if (answers.includes(o)) b.classList.add("should"); else if (sel.has(o)) b.classList.add("wrong"); }); if (!s && fbHost && fbHtml) fbHost.appendChild(fbBox(fbHtml)); } });
 }
 function numInput(label, cls) { return el("input", { class: "box" + (cls ? " " + cls : ""), inputmode: "decimal", autocomplete: "off", "aria-label": label }); }
 function numItem(p, input, target, fbHost, fbHtml, tol) {
+  const us = input.unitSel;
+  if (us) return unitNumItem(p, input, us, target, fbHost, fbHtml, tol);
   return reg({ part: p, max: 1, mark: () => numOK(input.value, target, tol) ? 1 : 0, answered: () => input.value.trim() !== "", blanks: () => input.value.trim() ? [] : [input],
     annotate(s) { input.classList.add(s ? "okc" : "badc"); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
+}
+/* Unit dropdowns: used where the student has to work out the unit. One mark, needing the number and unit to agree.
+   An equivalent value in another unit is accepted (e.g. 30 000 m for 30 km), as the question doesn't name the unit. */
+const UNIT_SETS = {
+  len: { mm: 0.001, cm: 0.01, m: 1, km: 1000 },
+  area: { "cm²": 1e-4, "m²": 1, "km²": 1e6 },
+  speed: { "m/s": 1, "m/min": 1 / 60, "km/h": 1 / 3.6 }
+};
+const unitSetOf = u => Object.keys(UNIT_SETS).find(k => u in UNIT_SETS[k]);
+function us(input, unit) { // makes the dropdown that replaces a fixed unit label
+  const set = UNIT_SETS[unitSetOf(unit)];
+  const sel = el("select", { class: "box usel", "aria-label": (input.getAttribute("aria-label") || "Answer") + ", unit" }, [el("option", { value: "", text: "unit" })].concat(Object.keys(set).map(u => el("option", { value: u, text: u }))));
+  input.unitSel = sel; input.unitAns = unit;
+  return sel;
+}
+function unitNumItem(p, input, sel, target, fbHost, fbHtml, tol) {
+  const unit = input.unitAns, set = UNIT_SETS[unitSetOf(unit)];
+  const res = () => {
+    const v = num(input.value), u = sel.value;
+    if (v === null || !u) return { ok: false, numOK: false, unitOK: false };
+    if (u === unit) { const ok = numOK(input.value, target, tol); return { ok, numOK: ok, unitOK: true }; }
+    const want = target * set[unit], got = v * set[u];
+    const ok = Math.abs(got - want) <= Math.max(Math.abs(want) * 0.01, 1e-9); // equivalent value in another unit (1% allows for rounding)
+    return { ok, numOK: numOK(input.value, target, tol), unitOK: false };
+  };
+  return reg({ part: p, max: 1, mark: () => res().ok ? 1 : 0,
+    answered: () => input.value.trim() !== "" && sel.value !== "",
+    blanks: () => [input.value.trim() ? null : input, sel.value ? null : sel].filter(Boolean),
+    annotate(s) {
+      const r = res();
+      [input, sel].forEach(e => e.classList.add(s ? "okc" : "badc"));
+      if (!s && fbHost) {
+        const why = r.numOK && !r.unitOK ? "Your number is right, but the unit isn't. " : "";
+        fbHost.appendChild(fbBox(why + (fbHtml || "")));
+      }
+    } });
+}
+/* 12-hour times: hour box, minute box and an am/pm dropdown */
+function clock12(label) {
+  const h = el("input", { class: "box hh", inputmode: "numeric", autocomplete: "off", "aria-label": label + ", hour" });
+  const m = el("input", { class: "box mm", inputmode: "numeric", autocomplete: "off", "aria-label": label + ", minutes" });
+  const ap = el("select", { class: "box ampm", "aria-label": label + ", am or pm" }, [el("option", { value: "", text: "am/pm" }), el("option", { value: "am", text: "am" }), el("option", { value: "pm", text: "pm" })]);
+  const val = () => {
+    const hs = h.value.replace(/\s/g, ""), ms = m.value.replace(/\s/g, "");
+    if (!/^\d{1,2}$/.test(hs) || !/^\d{1,2}$/.test(ms) || !ap.value) return null;
+    const hv = +hs, mv = +ms;
+    if (hv < 1 || hv > 12 || mv > 59) return null;
+    return (hv % 12 + (ap.value === "pm" ? 12 : 0)) * 60 + mv;
+  };
+  return { h, m, ap, val, kids: [h, el("span", { class: "colon", text: ":" }), m, ap],
+    filled: () => h.value.trim() !== "" && m.value.trim() !== "" && ap.value !== "",
+    blanks: () => [h.value.trim() ? null : h, m.value.trim() ? null : m, ap.value ? null : ap].filter(Boolean),
+    mark(ok) { [h, m, ap].forEach(e => e.classList.add(ok ? "okc" : "badc")); } };
+}
+function timeItem12(p, c, target, fbHost, fbHtml) {
+  return reg({ part: p, max: 1, mark: () => c.val() === target ? 1 : 0, answered: c.filled, blanks: c.blanks,
+    annotate(s) { c.mark(!!s); if (!s && fbHtml && fbHost) fbHost.appendChild(fbBox(fbHtml)); } });
 }
 function timeInput(label, mode) {
   return el("input", { class: "box time", inputmode: "text", autocomplete: "off", "aria-label": label, placeholder: mode === "24" ? "e.g. 1640" : "e.g. 4:40 pm" });
@@ -1153,6 +1359,7 @@ function plotWidget(p, host, cfg) {
     mark: () => st.pts.filter(isTarget).length,
     answered: () => st.pts.length === cfg.target.length,
     blanks: () => st.pts.length === cfg.target.length ? [] : [gbox],
+    save: () => st.pts.map(q => q.slice()), load(x) { if (Array.isArray(x)) { st.pts = x.filter(q => Array.isArray(q) && q.length === 2).slice(0, cfg.target.length); render(); } },
     annotate() {
       st.marked = true; render();
       if (st.pts.some(q => !isTarget(q))) host.appendChild(fbBox(cfg.ptFb + "<br>The dashed green circles show the correct positions."));
@@ -1181,6 +1388,7 @@ function partPanel(p) {
   const sec = el("section", { id: "s-" + p, class: "screen", hidden: "" });
   const panel = el("div", { class: "panel" });
   panel.appendChild(el("div", { class: "panel-head", html: `<span class="eyebrow">Part ${p} of ${PARTS.length} · ${P.eyebrow}</span><h2>${P.name}</h2>` }));
+  panel.appendChild(el("button", { type: "button", class: "calc-open", "aria-controls": "calc", html: '<span aria-hidden="true">🧮</span> Calculator' }));
   sec.appendChild(panel); $("partHost").appendChild(sec);
   return panel;
 }
@@ -1270,7 +1478,7 @@ function finishPanel(p, panel) {
   const l2 = qlist(q2);
   const i2 = [["1915", 1155, "19 is more than 12, so subtract 12: 19 − 12 = 7. The answer is <b>7:15 pm</b>."],
     ["1205", 725, "12 in 24-hour time is midday, so the answer is <b>12:05 pm</b>."]].map(([a, t, fb], k) => {
-    const inp = timeInput(a + " in 12-hour time", "12"); return timeItem(p, inp, t, "12", inline(l2, LT(k) + a + " =", [inp]), fb);
+    const c = clock12(a + " in 12-hour time"); return timeItem12(p, c, t, inline(l2, LT(k) + a + " =", c.kids), fb);
   });
   group(p, q2, i2);
   const q3 = qBlock(panel, "Find the time between each pair of times.", "Intervals");
@@ -1285,10 +1493,10 @@ function finishPanel(p, panel) {
   const i4 = timeItem(p, t4, 1390, "24", ask(q4, "", [U("Finishes at"), t4]), "2045 + 2 h = 2245. Then 2245 + 25 min = <b>2310</b>.");
   group(p, q4, [i4]);
   const q5 = qBlock(panel, "In November, Sydney is <b>3 hours ahead</b> of Perth. A flight leaves Perth at <b>11:50 am</b> Perth time and takes <b>4 h 20 min</b>. What is the local time in Sydney when it lands?", "Time zones");
-  const t5 = timeInput("Sydney landing time", "any");
-  const w5 = ask(q5, "", [U("Sydney time:"), t5]);
+  const t5 = clock12("Sydney landing time");
+  const w5 = ask(q5, "", [U("Sydney time:"), ...t5.kids]);
   hint(w5, "First find the landing time in Perth time. Then add 3 hours.");
-  const i5 = timeItem(p, t5, 1150, "any", w5, "11:50 am + 4 h 20 min = 4:10 pm Perth time. Sydney is 3 hours ahead: 4:10 pm + 3 h = <b>7:10 pm</b> (1910).");
+  const i5 = timeItem12(p, t5, 1150, w5, "11:50 am + 4 h 20 min = 4:10 pm Perth time. Sydney is 3 hours ahead: 4:10 pm + 3 h = <b>7:10 pm</b> (1910).");
   group(p, q5, [i5]);
   const q6 = qBlock(panel, "Ruby starts work at <b>0815</b> and finishes at <b>1630</b>. She has a <b>30-minute</b> unpaid lunch break.", "In context");
   const l6 = qlist(q6);
@@ -1388,10 +1596,10 @@ function finishPanel(p, panel) {
   const i4 = durItem(p, d4, 855, ask(q4, "", durKids(d4)), "5:06 am → 7:06 pm is 14 h. 7:06 pm → 7:21 pm is 15 min. Total: <b>14 h 15 min</b>.");
   group(p, q4, [i4]);
   const q5 = qBlock(panel, "A surf club must finish training <b>45 minutes before sunset</b> on <b>15 December</b>. Training lasts <b>1 h 30 min</b>. What is the latest time training can start?", "Work backwards");
-  const t5 = timeInput("Latest start time", "any");
-  const w5 = ask(q5, "", [U("Start by"), t5]);
+  const t5 = clock12("Latest start time");
+  const w5 = ask(q5, "", [U("Start by"), ...t5.kids]);
   hint(w5, "Find the finishing time first (45 minutes before sunset), then go back 1 h 30 min.");
-  const i5 = timeItem(p, t5, 1022, "any", w5, "Sunset is 7:17 pm. Finish 45 min before: 6:32 pm. Go back 1 h 30 min: <b>5:02 pm</b>.");
+  const i5 = timeItem12(p, t5, 1022, w5, "Sunset is 7:17 pm. Finish 45 min before: 6:32 pm. Go back 1 h 30 min: <b>5:02 pm</b>.");
   group(p, q5, [i5]);
   const q6 = qBlock(panel, "Use the moon phase table.", "Moon chart");
   const l6 = qlist(q6);
@@ -1426,15 +1634,15 @@ function gridMap() {
     <p class="eg">1 cm : 5 km, map distance 6 cm → 6 × 5 = 30 km &nbsp;|&nbsp; 1 : 50 000 → 1 cm = 0.5 km</p>`);
   const q1 = qBlock(panel, "A map has a scale of <b>1 cm : 4 km</b>. Two towns are <b>7.5 cm</b> apart on the map. What is the actual distance between them?", "Map → real");
   const n1 = numInput("Actual distance", "wide");
-  const i1 = numItem(p, n1, 30, ask(q1, "", [n1, U("km")]), "Map to real, so multiply: 7.5 × 4 = <b>30 km</b>.");
+  const i1 = numItem(p, n1, 30, ask(q1, "", [n1, us(n1, "km")]), "Map to real, so multiply: 7.5 × 4 = <b>30 km</b>.");
   group(p, q1, [i1]);
   const q1b = qBlock(panel, "A park map has a scale of <b>1 cm : 20 m</b>. A walking track is <b>8.5 cm</b> long on the map. How long is the real track?", "Map → real");
   const n1b = numInput("Real track length", "wide");
-  const i1b = numItem(p, n1b, 170, ask(q1b, "", [n1b, U("m")]), "Map to real, so multiply: 8.5 × 20 = <b>170 m</b>.");
+  const i1b = numItem(p, n1b, 170, ask(q1b, "", [n1b, us(n1b, "m")]), "Map to real, so multiply: 8.5 × 20 = <b>170 m</b>.");
   group(p, q1b, [i1b]);
   const q2 = qBlock(panel, "A map has a scale of <b>1 cm : 25 km</b>. Two cities are <b>175 km</b> apart. How far apart are they on the map?", "Real → map");
   const n2 = numInput("Map distance", "wide");
-  const i2 = numItem(p, n2, 7, ask(q2, "", [n2, U("cm")]), "Real to map, so divide: 175 ÷ 25 = <b>7 cm</b>.");
+  const i2 = numItem(p, n2, 7, ask(q2, "", [n2, us(n2, "cm")]), "Real to map, so divide: 175 ÷ 25 = <b>7 cm</b>.");
   group(p, q2, [i2]);
   const q3 = qBlock(panel, "A bushwalking map has a scale of <b>1 : 50 000</b>. Two lookouts are <b>9 cm</b> apart on the map. What is the actual distance in kilometres?", "Ratio scale");
   const n3 = numInput("Actual distance", "wide");
@@ -1465,13 +1673,13 @@ function gridMap() {
   group(p, q2, [i2]);
   const q5 = qBlock(panel, "A house plan has a scale of <b>1 : 50</b>. A bedroom measures <b>9 cm by 7 cm</b> on the plan. What is the real floor area of the bedroom?", "Plans");
   const n5 = numInput("Real floor area", "wide");
-  const w5 = ask(q5, "", [n5, U("m²")]);
+  const w5 = ask(q5, "", [n5, us(n5, "m²")]);
   hint(w5, "Find the real length and width in metres first. 1 : 50 means 1 cm on the plan = 50 cm = 0.5 m.");
   const i5 = numItem(p, n5, 15.75, w5, "Length: 9 × 0.5 = 4.5 m. Width: 7 × 0.5 = 3.5 m. Area = 4.5 × 3.5 = <b>15.75 m²</b>.");
   group(p, q5, [i5]);
   const q3 = qBlock(panel, "A map has a scale of <b>1 cm : 2 km</b>. A national park covers <b>12 cm²</b> on the map. What is the real area of the park?", "Map areas");
   const n3 = numInput("Real area", "wide");
-  const w3 = ask(q3, "", [n3, U("km²")]);
+  const w3 = ask(q3, "", [n3, us(n3, "km²")]);
   hint(w3, "A 1 cm by 1 cm square on the map is 2 km by 2 km in real life. What area is that?");
   const i3 = numItem(p, n3, 48, w3, "Each 1 cm² on the map is 2 km × 2 km = 4 km². 12 × 4 = <b>48 km²</b>. (Not 24 km²: the scale is for lengths, not areas.)");
   group(p, q3, [i3]);
@@ -1479,9 +1687,9 @@ function gridMap() {
   q6.appendChild(el("div", { class: "graph-box" }, [gridMap()]));
   const l6 = qlist(q6);
   const a = numInput("Home to School road distance", "wide"), b = numInput("Home to Farm road distance", "wide"), c = numInput("Drone distance", "wide");
-  const wa = inline(l6, LT(0) + "Road distance from Home to School:", [a, U("km")]);
-  const wb = inline(l6, LT(1) + "Shortest road distance from Home to the Farm:", [b, U("km")]);
-  const wc = inline(l6, LT(2) + "A drone flies in a <b>straight line</b> from Home to the Farm. How far does it fly?", [c, U("km")]);
+  const wa = inline(l6, LT(0) + "Road distance from Home to School:", [a, us(a, "km")]);
+  const wb = inline(l6, LT(1) + "Shortest road distance from Home to the Farm:", [b, us(b, "km")]);
+  const wc = inline(l6, LT(2) + "A drone flies in a <b>straight line</b> from Home to the Farm. How far does it fly?", [c, us(c, "km")]);
   hint(wc, "Use Pythagoras: c² = a² + b². The two shorter sides are your across and down distances.");
   const i6 = [numItem(p, a, 12, wa, "Home (C2) to School (G2) is 4 squares across. 4 × 3 = <b>12 km</b>."),
     numItem(p, b, 21, wb, "4 squares across and 3 squares down = 7 squares. 7 × 3 = <b>21 km</b>."),
@@ -1521,7 +1729,7 @@ function routeMap() {
   const q1 = qBlock(panel, "Find the actual length of each route from Ashby to Dunmore.", "Scale");
   const l1 = qlist(q1);
   const r1 = numInput("Route 1 length", "wide"), r2 = numInput("Route 2 length", "wide");
-  const w1a = inline(l1, LT(0) + "Route 1:", [r1, U("km")]), w1b = inline(l1, LT(1) + "Route 2:", [r2, U("km")]);
+  const w1a = inline(l1, LT(0) + "Route 1:", [r1, us(r1, "km")]), w1b = inline(l1, LT(1) + "Route 2:", [r2, us(r2, "km")]);
   hint(l1, "1 : 500 000 means 1 cm = 500 000 cm = 5 km. Add the two map distances on each route first.");
   const i1 = [numItem(p, r1, 120, w1a, "14 + 10 = 24 cm on the map. 24 × 5 = <b>120 km</b>."), numItem(p, r2, 90, w1b, "9 + 9 = 18 cm on the map. 18 × 5 = <b>90 km</b>.")];
   group(p, q1, i1);
@@ -1571,9 +1779,9 @@ function routeMap() {
   const q2 = qBlock(panel, "Calculate each answer.", "Use the formula");
   const l2 = qlist(q2);
   const s = numInput("Car speed", "wide"), d = durInputs("Truck travel time"), j = numInput("Distance Jess walks", "wide");
-  const wa = ask(l2, LT(0) + "A car travels 270 km in 3 hours. Find its speed.", [s, U("km/h")]);
+  const wa = ask(l2, LT(0) + "A car travels 270 km in 3 hours. Find its speed.", [s, us(s, "km/h")]);
   const wb = ask(l2, LT(1) + "A truck travels 315 km at 90 km/h. How long does the trip take?", durKids(d));
-  const wc = ask(l2, LT(2) + "Jess walks at 6 km/h for 40 minutes. How far does she walk?", [j, U("km")]);
+  const wc = ask(l2, LT(2) + "Jess walks at 6 km/h for 40 minutes. How far does she walk?", [j, us(j, "km")]);
   hint(wc, "Change 40 minutes into hours first: 40 ÷ 60.");
   const i2 = [numItem(p, s, 90, wa, "S = D ÷ T = 270 ÷ 3 = <b>90 km/h</b>."),
     durItem(p, d, 210, wb, "T = D ÷ S = 315 ÷ 90 = 3.5 h = <b>3 h 30 min</b>."),
@@ -1611,9 +1819,9 @@ function routeMap() {
     S2 = numInput("Speed 9:30 to 10:30", "wide"), S3 = numInput("Speed on the way home", "wide");
   const wa = ask(right, LT(0) + "How far from home was she at 8:30 am?", [A, U("km")]);
   const wb = ask(right, LT(1) + "How long was her first stop?", [B, U("min")]);
-  const wc = ask(right, LT(2) + "Her speed from 8:00 to 9:00 am:", [S1, U("km/h")]);
-  const wd = ask(right, LT(3) + "Her speed from 9:30 to 10:30 am:", [S2, U("km/h")]);
-  const we = ask(right, LT(4) + "Her speed on the way home (11:00 am to 12:00 pm):", [S3, U("km/h")]);
+  const wc = ask(right, LT(2) + "Her speed from 8:00 to 9:00 am:", [S1, us(S1, "km/h")]);
+  const wd = ask(right, LT(3) + "Her speed from 9:30 to 10:30 am:", [S2, us(S2, "km/h")]);
+  const we = ask(right, LT(4) + "Her speed on the way home (11:00 am to 12:00 pm):", [S3, us(S3, "km/h")]);
   const wf = ask(right, LT(5) + "What does a horizontal section of the graph show?", []);
   const i1 = [numItem(p, A, 10, wa, "Go up from 8:30 to the line, then across: <b>10 km</b>."),
     numItem(p, B, 30, wb, "The line is flat from 9:00 to 9:30 am: <b>30 minutes</b>."),
@@ -1631,7 +1839,7 @@ function routeMap() {
     ptFb: "Go across to the time first, then up to the distance. For 2:00 pm, go across to 2:00, then up to 15 km."
   });
   const sp = numInput("Ben's speed home", "wide");
-  const wh = ask(q2, "How fast did Ben ride home, from 4:00 pm to 5:00 pm?", [sp, U("km/h")]);
+  const wh = ask(q2, "How fast did Ben ride home, from 4:00 pm to 5:00 pm?", [sp, us(sp, "km/h")]);
   const i2 = numItem(p, sp, 30, wh, "He rode 30 km back home in 1 hour: <b>30 km/h</b>.");
   group(p, q2, [pw, i2]);
   finishPanel(p, panel);
@@ -1650,25 +1858,25 @@ function routeMap() {
   const right = el("div", { class: "qlist" });
   q1.appendChild(el("div", { class: "graph-row" }, [el("div", { class: "graph-box" }, [C.svg]), right]));
   const S1 = numInput("Speed 9:00 to 9:45", "wide"), S2 = numInput("Speed 10:15 to 11:15", "wide"), AV = numInput("Average speed", "wide");
-  const T1 = timeInput("First time 40 km from home", "any"), T2 = timeInput("Second time 40 km from home", "any");
-  const wa = ask(right, LT(0) + "Speed from 9:00 to 9:45 am:", [S1, U("km/h")]);
+  const T1 = clock12("First time 40 km from home"), T2 = clock12("Second time 40 km from home");
+  const wa = ask(right, LT(0) + "Speed from 9:00 to 9:45 am:", [S1, us(S1, "km/h")]);
   hint(wa, "45 minutes = 0.75 h.");
-  const wb = ask(right, LT(1) + "Speed from 10:15 to 11:15 am:", [S2, U("km/h")]);
-  const wc = ask(right, LT(2) + "At what <b>two</b> times was the car 40 km from home?", [T1, U("and"), T2]);
+  const wb = ask(right, LT(1) + "Speed from 10:15 to 11:15 am:", [S2, us(S2, "km/h")]);
+  const wc = ask(right, LT(2) + "At what <b>two</b> times was the car 40 km from home?", [...T1.kids, U("and"), ...T2.kids]);
   hint(wc, "Go across from 40 km until you hit the line. It happens once on the way out and once on the way back.");
-  const wd = ask(right, LT(3) + "Average speed for the whole trip:", [AV, U("km/h")]);
+  const wd = ask(right, LT(3) + "Average speed for the whole trip:", [AV, us(AV, "km/h")]);
   hint(wd, "Total distance includes the trip home. Total time is 9:00 am to 1:00 pm.");
   const i1 = [numItem(p, S1, 80, wa, "60 km in 45 min. 45 min = 0.75 h, so 60 ÷ 0.75 = <b>80 km/h</b>."),
     numItem(p, S2, 60, wb, "From 60 km to 120 km is 60 km, in 1 hour: <b>60 km/h</b>.")];
   // Two times, either order. One mark each.
   const R = [570, 750];
   const tp = reg({ part: p, max: 2,
-    mark: () => { const a = parseTime(T1.value, "any"), b = parseTime(T2.value, "any"); return Math.max((a === R[0]) + (b === R[1]), (a === R[1]) + (b === R[0])); },
-    answered: () => !!(T1.value.trim() && T2.value.trim()),
-    blanks: () => [T1, T2].filter(i => !i.value.trim()),
+    mark: () => { const a = T1.val(), b = T2.val(); return Math.max((a === R[0]) + (b === R[1]), (a === R[1]) + (b === R[0])); },
+    answered: () => T1.filled() && T2.filled(),
+    blanks: () => [...T1.blanks(), ...T2.blanks()],
     annotate(s) {
-      const a = parseTime(T1.value, "any"), b = parseTime(T2.value, "any");
-      T1.classList.add(R.includes(a) ? "okc" : "badc"); T2.classList.add(R.includes(b) && b !== a ? "okc" : "badc");
+      const a = T1.val(), b = T2.val();
+      T1.mark(R.includes(a)); T2.mark(R.includes(b) && b !== a);
       if (s < 2) wc.appendChild(fbBox("Going across from 40 km, the line is hit at <b>9:30 am</b> on the way out (40 ÷ 80 = 0.5 h after 9:00) and at <b>12:30 pm</b> on the way home (11:30 + 80 km ÷ 80 km/h = 1 h)."));
     } });
   const i2 = numItem(p, AV, 60, wd, "Total distance = 120 out + 120 back = 240 km. Total time = 9:00 am to 1:00 pm = 4 h. 240 ÷ 4 = <b>60 km/h</b>.");
@@ -1676,16 +1884,16 @@ function routeMap() {
 
   const q2 = qBlock(panel, "Mia leaves home at <b>2:00 pm</b>. She jogs at <b>8 km/h for 30 minutes</b>, then rests for <b>15 minutes</b>. She walks a further <b>2 km</b>, taking <b>30 minutes</b>. Finally she jogs <b>straight home at 12 km/h</b>.", "Build the graph");
   const l2 = qlist(q2);
-  const d1 = numInput("Distance at 2:30 pm", "wide"), t1 = timeInput("Time she starts walking", "any"), d2 = numInput("Distance after walking", "wide"), t2 = timeInput("Time she gets home", "any");
-  const w1 = inline(l2, LT(0) + "How far from home is she at 2:30 pm?", [d1, U("km")]);
-  const w2 = inline(l2, LT(1) + "At what time does she finish resting?", [t1]);
-  const w3 = inline(l2, LT(2) + "How far from home is she after walking?", [d2, U("km")]);
-  const w4 = ask(l2, LT(3) + "At what time does she get home?", [t2]);
+  const d1 = numInput("Distance at 2:30 pm", "wide"), t1 = clock12("Time she finishes resting"), d2 = numInput("Distance after walking", "wide"), t2 = clock12("Time she gets home");
+  const w1 = inline(l2, LT(0) + "How far from home is she at 2:30 pm?", [d1, us(d1, "km")]);
+  const w2 = inline(l2, LT(1) + "At what time does she finish resting?", t1.kids);
+  const w3 = inline(l2, LT(2) + "How far from home is she after walking?", [d2, us(d2, "km")]);
+  const w4 = ask(l2, LT(3) + "At what time does she get home?", t2.kids);
   hint(w4, "Time = distance ÷ speed. How far is she from home, and how fast does she jog back?");
   const j = [numItem(p, d1, 4, w1, "D = S × T = 8 × 0.5 = <b>4 km</b>."),
-    timeItem(p, t1, 885, "any", w2, "2:30 pm + 15 min rest = <b>2:45 pm</b>."),
+    timeItem12(p, t1, 885, w2, "2:30 pm + 15 min rest = <b>2:45 pm</b>."),
     numItem(p, d2, 6, w3, "4 km + 2 km = <b>6 km</b> from home."),
-    timeItem(p, t2, 945, "any", w4, "She walks until 2:45 + 30 min = 3:15 pm. Then 6 km home at 12 km/h: 6 ÷ 12 = 0.5 h = 30 min. 3:15 pm + 30 min = <b>3:45 pm</b>.")];
+    timeItem12(p, t2, 945, w4, "She walks until 2:45 + 30 min = 3:15 pm. Then 6 km home at 12 km/h: 6 ÷ 12 = 0.5 h = 30 min. 3:15 pm + 30 min = <b>3:45 pm</b>.")];
   q2.appendChild(el("p", { class: "tip", html: "Now plot Mia's graph. Each small square across is <b>15 minutes</b>. The first point (2:00 pm, 0 km) is plotted for you." }));
   const pw = plotWidget(p, q2, {
     chart: { xmin: 2, xmax: 4, xstep: 0.25, xlabEvery: 2, ymin: 0, ymax: 8, ystep: 1, xfmt: tfmt, xtitle: "Time (pm)", ytitle: "Distance (km)", h: 300, aria: "Grid for plotting Mia's distance-time graph" },
@@ -1693,7 +1901,7 @@ function routeMap() {
     ptFb: "The points are (2:30 pm, 4 km), (2:45 pm, 4 km), (3:15 pm, 6 km) and (3:45 pm, 0 km). Use your answers to a) to d)."
   });
   const av = numInput("Mia's average speed", "wide");
-  const w5 = ask(q2, LT(4) + "Find Mia's average speed for the whole trip, correct to one decimal place.", [av, U("km/h")]);
+  const w5 = ask(q2, LT(4) + "Find Mia's average speed for the whole trip, correct to one decimal place.", [av, us(av, "km/h")]);
   const i5 = numItem(p, av, 6.9, w5, "Total distance = 6 out + 6 back = 12 km. Total time = 2:00 → 3:45 pm = 1.75 h. 12 ÷ 1.75 = 6.857… ≈ <b>6.9 km/h</b>.", 0.0001);
   group(p, q2, [...j, pw, i5]);
   finishPanel(p, panel);
@@ -1707,18 +1915,18 @@ function routeMap() {
     <p><b>Stopping distance = reaction distance + braking distance.</b> Reaction distance = speed in m/s × reaction time in seconds.</p>`);
   const q1 = qBlock(panel, "A family drives <b>240 km</b>. They drive for 3.5 hours and also stop for a <b>30-minute</b> lunch. Find their average speed for the whole trip, including the stop.", "Average speed");
   const a1 = numInput("Average speed", "wide");
-  const i1 = numItem(p, a1, 60, ask(q1, "", [a1, U("km/h")]), "Total time = 3.5 h + 0.5 h = 4 h. 240 ÷ 4 = <b>60 km/h</b>.");
+  const i1 = numItem(p, a1, 60, ask(q1, "", [a1, us(a1, "km/h")]), "Total time = 3.5 h + 0.5 h = 4 h. 240 ÷ 4 = <b>60 km/h</b>.");
   group(p, q1, [i1]);
   const q2 = qBlock(panel, "Tom drives <b>120 km</b> to a farm at <b>60 km/h</b>. On the way home he is stuck behind a truck and averages <b>40 km/h</b>. Find his average speed for the whole return trip.", "Not 50!");
   const a2 = numInput("Average speed for the return trip", "wide");
-  const w2 = ask(q2, "", [a2, U("km/h")]);
+  const w2 = ask(q2, "", [a2, us(a2, "km/h")]);
   hint(w2, "Find the time for each half: 120 ÷ 60 and 120 ÷ 40. Then use total distance ÷ total time.");
   const i2 = numItem(p, a2, 48, w2, "Times: 120 ÷ 60 = 2 h, and 120 ÷ 40 = 3 h. Total: 240 km in 5 h. 240 ÷ 5 = <b>48 km/h</b>. It is less than 50 because he spent longer driving at the slower speed.");
   group(p, q2, [i2]);
   const q3 = qBlock(panel, "Two point-to-point speed cameras are <b>24 km</b> apart on a highway with a <b>110 km/h</b> limit. A car passes the first camera at <b>10:02 am</b> and the second at <b>10:14 am</b>.", "In context");
   const l3 = qlist(q3);
   const a3 = numInput("Average speed between cameras", "wide");
-  const w3a = inline(l3, LT(0) + "Find the car's average speed between the cameras.", [a3, U("km/h")]);
+  const w3a = inline(l3, LT(0) + "Find the car's average speed between the cameras.", [a3, us(a3, "km/h")]);
   const w3b = ask(l3, LT(1) + "Should the driver get a fine?", []);
   const i3 = [numItem(p, a3, 120, w3a, "10:02 → 10:14 is 12 min = 12 ÷ 60 = 0.2 h. 24 ÷ 0.2 = <b>120 km/h</b>."),
     choiceItem(p, w3b, ["Yes", "No"], "Yes", w3b, "The average of 120 km/h is over the 110 km/h limit, so <b>yes</b>.")];
@@ -1726,7 +1934,7 @@ function routeMap() {
   const q4 = qBlock(panel, "A delivery trip measures <b>18 cm</b> on a map with a scale of <b>1 : 250 000</b>.", "Journey cost");
   const l4 = qlist(q4);
   const dist = numInput("Real distance", "wide"), tt = durInputs("Travel time"), cost = numInput("Fuel cost", "wide");
-  const w4a = inline(l4, LT(0) + "What is the real distance?", [dist, U("km")]);
+  const w4a = inline(l4, LT(0) + "What is the real distance?", [dist, us(dist, "km")]);
   const w4b = ask(l4, LT(1) + "The van averages 60 km/h. How long does the trip take?", durKids(tt));
   const w4c = ask(l4, LT(2) + "The van uses <b>8 L of fuel per 100 km</b>. Fuel costs <b>$2.05 per litre</b>. Find the fuel cost for the trip.", [U("$"), cost]);
   hint(w4c, "Fuel used = distance ÷ 100 × 8. Then multiply by $2.05.");
@@ -1738,8 +1946,8 @@ function routeMap() {
   const l5 = qlist(q5);
   const v = numInput("Speed in m/s", "wide"), rd = numInput("Reaction distance", "wide"), sd = numInput("Total stopping distance", "wide");
   const w5a = inline(l5, LT(0) + "Write her speed in m/s:", [v, U("m/s")]);
-  const w5b = inline(l5, LT(1) + "Find her reaction distance:", [rd, U("m")]);
-  const w5c = ask(l5, LT(2) + "On this wet road her braking distance is <b>42 m</b>. Find her total stopping distance.", [sd, U("m")]);
+  const w5b = inline(l5, LT(1) + "Find her reaction distance:", [rd, us(rd, "m")]);
+  const w5c = ask(l5, LT(2) + "On this wet road her braking distance is <b>42 m</b>. Find her total stopping distance.", [sd, us(sd, "m")]);
   const w5d = ask(l5, LT(3) + "A kangaroo is <b>65 m</b> ahead when she first sees it. Can she stop in time?", []);
   const i5 = [numItem(p, v, 20, w5a, "km/h to m/s: divide by 3.6. 72 ÷ 3.6 = <b>20 m/s</b>."),
     numItem(p, rd, 30, w5b, "Reaction distance = speed × reaction time = 20 × 1.5 = <b>30 m</b>. The car travels this far before she even touches the brake."),
@@ -1784,7 +1992,7 @@ function updateNav() {
   $("nextBtn").textContent = endedEarly ? (ALL_PARTS.some(q => q > p && checked[q]) ? "Next part" : "Back to my scores") : p === NP ? "Go to submit page" : "Next part";
   const h = $("navHint");
   h.classList.toggle("warn", !checked[p] && miss > 0);
-  h.textContent = checked[p] ? "" : miss ? `You missed ${miss} answer${miss > 1 ? "s" : ""}. Fill in the orange ${miss > 1 ? "ones" : "one"}, then press Check answers again.` : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
+  h.textContent = checked[p] ? "" : miss ? "You missed some answers. Fill in the boxes flashing orange, then press Check answers again." : done ? "Press Check answers to see how you went." : "Answer every question in this part, then press Check answers.";
 }
 function renderSteps() {
   const st = $("steps"); st.replaceChildren();
@@ -1796,11 +2004,14 @@ function renderSteps() {
     st.appendChild(b);
   }
   if (allChecked() || endedEarly) { const b = el("button", { class: "step" + (cur === "review" ? " cur" : ""), type: "button", text: "✓", "aria-label": "Scores and submit" }); b.addEventListener("click", () => showScreen("review")); st.appendChild(b); }
+  // If the circle strip slides sideways (narrow screens), keep the current part in view.
+  const c = st.querySelector(".step.cur");
+  if (c && st.scrollWidth > st.clientWidth + 1) st.scrollLeft = Math.max(0, c.offsetLeft - (st.clientWidth - c.offsetWidth) / 2);
 }
 if (MODE === "student") {
-  document.addEventListener("input", () => { if (started) updateNav(); });
-  document.addEventListener("change", () => { if (started) updateNav(); });
-  document.addEventListener("click", () => { if (started) setTimeout(updateNav, 0); });
+  document.addEventListener("input", () => { if (started) { updateNav(); saveNow(); } });
+  document.addEventListener("change", () => { if (started) { updateNav(); saveNow(); } });
+  document.addEventListener("click", () => { if (started) setTimeout(() => { updateNav(); saveNow(); }, 0); });
 }
 $("prevBtn").addEventListener("click", () => {
   if (endedEarly) { const b = ALL_PARTS.filter(p => p < +cur && checked[p]).pop(); if (b) showScreen(String(b)); return; }
@@ -1814,6 +2025,21 @@ $("nextBtn").addEventListener("click", () => {
 $("revBack").addEventListener("click", () => showScreen(String(NP)));
 
 /* ---------- Check answers ---------- */
+// Lock a part, mark it and show the feedback. quiet = putting a checked part back after a refresh.
+function finalizePart(p, quiet) {
+  checked[p] = true;
+  const sec = $("s-" + p);
+  sec.querySelectorAll("input.box").forEach(i => i.readOnly = true);
+  sec.querySelectorAll("select").forEach(x => x.disabled = true);
+  sec.querySelectorAll(".small-btn:not(.hint-btn)").forEach(b => b.hidden = true);
+  sec.querySelectorAll(".missing").forEach(e => e.classList.remove("missing"));
+  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
+  const [sc, m] = partScore(p);
+  const r = $("res-" + p);
+  r.className = "part-result " + (sc === m ? "good" : "mixed");
+  r.innerHTML = `<strong>Part ${p}: ${sc}/${m} (${pct(sc, m)})</strong><span>${sc === m ? "All correct. Well done!" : "Read the feedback in the red boxes above. Copy any working you got wrong into your gridbook, then go to the next part."}</span>`;
+  r.hidden = false;
+}
 $("checkBtn").addEventListener("click", () => {
   const p = +cur;
   if (checked[p] || submitted) return;
@@ -1824,21 +2050,37 @@ $("checkBtn").addEventListener("click", () => {
     if (blanks[0]) blanks[0].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
     return;
   }
-  checked[p] = true;
-  $("s-" + p).querySelectorAll("input.box").forEach(i => i.readOnly = true);
-  $("s-" + p).querySelectorAll("select").forEach(s => s.disabled = true);
-  $("s-" + p).querySelectorAll(".small-btn:not(.hint-btn)").forEach(b => b.hidden = true);
-  Q.filter(q => q.part === p).forEach(q => q.annotate(q.mark()));
-  const [s, m] = partScore(p);
-  const r = $("res-" + p);
-  r.className = "part-result " + (s === m ? "good" : "mixed");
-  r.innerHTML = `<strong>Part ${p}: ${s}/${m} (${pct(s, m)})</strong><span>${s === m ? "All correct. Well done!" : "Read the feedback in the red boxes above. Copy any working you got wrong into your gridbook, then go to the next part."}</span>`;
-  r.hidden = false;
-  sendLive(); // this part's score goes to the teacher's screen
+  finalizePart(p);
+  saveNow(); sendProgress(partFracs(), false); // this part's score goes to the teacher's screen
   updateNav();
   const firstFb = $("s-" + p).querySelector(".fb");
-  (firstFb || r).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  (firstFb || $("res-" + p)).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
 });
+
+/* ---------- Saving answers, so a refresh carries on the same attempt ---------- */
+function collectAnswers() {
+  return { v: [...document.querySelectorAll("#app input.box")].map(i => i.value),
+    s: [...document.querySelectorAll("#app select")].map(x => x.value),
+    it: Q.map(q => (q.save ? q.save() : null)),
+    ck: ALL_PARTS.filter(p => checked[p]), cur };
+}
+function restoreAnswers(a) {
+  if (!a || typeof a !== "object") return null;
+  const ins = [...document.querySelectorAll("#app input.box")], sels = [...document.querySelectorAll("#app select")];
+  if (Array.isArray(a.v) && a.v.length === ins.length) ins.forEach((i, k) => { i.value = String(a.v[k] ?? "").slice(0, 40); });
+  if (Array.isArray(a.s) && a.s.length === sels.length) sels.forEach((x, k) => { if ([...x.options].some(o => o.value === a.s[k])) x.value = a.s[k]; });
+  if (Array.isArray(a.it) && a.it.length === Q.length) Q.forEach((q, k) => { if (q.load && a.it[k] !== null && a.it[k] !== undefined) q.load(a.it[k]); });
+  (Array.isArray(a.ck) ? a.ck : []).map(Number).filter(p => ALL_PARTS.includes(p)).sort((x, y) => x - y).forEach(p => {
+    if (!checked[p] && partItems(p).every(q => q.answered())) finalizePart(p, true);
+  });
+  return typeof a.cur === "string" ? a.cur : null;
+}
+function saveNow() { if (started && !submitted) saveResume(collectAnswers()); }
+// Each checked part as a fraction (0 to 1); parts not checked are null.
+function partFracs() { return ALL_PARTS.map(p => { if (!checked[p]) return null; const [sc, m] = partScore(p); return m ? sc / m : 0; }); }
+// Overall = the average of the checked parts' percentages, so every part counts equally.
+function overallOf(fr) { const d = fr.filter(v => typeof v === "number"); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : null; }
+let finalOverall;
 
 /* ---------- Start ---------- */
 const studentClass = () => LINK_CLASS || $("cl").value.trim();
@@ -1854,18 +2096,28 @@ $("nameForm").addEventListener("submit", e => { e.preventDefault(); if (nameOK()
   else if (!LINK_CLASS) $("cl").focus();
 }));
 $("startBtn").addEventListener("click", () => {
-  if (!nameOK()) return;
-  started = true; startTime = Date.now();
-  $("who").textContent = $("fn").value.trim() + " · " + studentClass();
+  if (!nameOK() || started) return;
+  const name = $("fn").value.trim().replace(/\s+/g, " "), cls = studentClass();
+  const saved = beginAttempt(name, cls); // same first name on this device: carries on where they were
+  started = true;
+  let go = "1";
+  if (saved) {
+    const c = restoreAnswers(saved), f = frontier();
+    go = c === "review" && allChecked() ? "review" : c && isPart(c) && +c <= f && +c <= NP ? c : f > NP ? "review" : String(f);
+  }
+  $("who").textContent = name + " · " + cls;
   ["fn", "cl"].forEach(id => $(id).disabled = true);
-  $("top").hidden = false; $("endBtn").hidden = false; showScreen("1"); tick(); setInterval(tick, 1000);
-  sendLive(); // name goes to the teacher's screen
+  $("top").hidden = false; $("endBtn").hidden = false; showScreen(go); tick(); setInterval(tick, 1000);
+  saveNow(); sendProgress(partFracs(), false); // name goes to the teacher's screen
 });
-function elapsed() { const s = Math.floor(((submitted ? endTime : Date.now()) - startTime) / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+// The timer counts only time on the task: time away after a refresh isn't counted.
+function elapsed() { const sec = Math.floor(activeMs() / 1000); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+let tickN = 0;
 function tick() {
   if (!started) return;
   const t = $("timer"); t.textContent = elapsed() + (submitted ? "" : " / " + SUGGESTED_MINUTES + ":00");
-  t.classList.toggle("over", !submitted && Date.now() - startTime > SUGGESTED_MINUTES * 60000);
+  t.classList.toggle("over", !submitted && activeMs() > SUGGESTED_MINUTES * 60000);
+  if (++tickN % 5 === 0) saveNow();
 }
 window.addEventListener("beforeunload", e => {
   if (MODE !== "student") return;
@@ -1873,28 +2125,27 @@ window.addEventListener("beforeunload", e => {
 });
 
 /* ---------- Scores + submit ---------- */
-// Overall = total marks earned ÷ marks available. Ending early: only checked parts count; parts never checked are "not done".
-const countedParts = () => ALL_PARTS.filter(p => !endedEarly || checked[p]);
-function totals() { let s = 0, m = 0; countedParts().forEach(p => { const [a, b] = partScore(p); s += a; m += b; }); return [s, m]; }
 function buildReview() {
   const t = $("scoreTable"); t.replaceChildren();
   t.appendChild(el("tr", {}, [el("th", { text: "Part" }), el("th", { text: "Score", style: "text-align:right" }), el("th", { text: "Percent", style: "text-align:right" })]));
   for (let p = 1; p <= NP; p++) {
-    if (endedEarly && !checked[p]) { t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: "not done" }), el("td", { class: "n", text: "not done" })])); continue; }
-    const [s, m] = partScore(p);
-    t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: s + "/" + m }), el("td", { class: "n", text: pct(s, m) })]));
+    if (!checked[p]) { t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: "not done" }), el("td", { class: "n", text: "not done" })])); continue; }
+    const [sc, m] = partScore(p);
+    t.appendChild(el("tr", {}, [el("td", { text: p + ". " + PARTS[p - 1].name }), el("td", { class: "n", text: sc + "/" + m }), el("td", { class: "n", text: pct(sc, m) })]));
   }
-  const [s, m] = totals();
-  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Total" }), el("td", { class: "n", text: m ? s + "/" + m : "not done" }), el("td", { class: "n", text: m ? pct(s, m) : "not done" })]));
+  const o = finalOverall !== undefined ? finalOverall : overallOf(partFracs());
+  t.appendChild(el("tr", { class: "total" }, [el("td", { text: "Overall" }), el("td", { class: "n", text: "" }), el("td", { class: "n", text: o === null ? "not done" : Math.round(o * 100) + "%" })]));
 }
 $("submitBtn").addEventListener("click", () => {
   if (submitted || !allChecked()) return;
-  submitted = true; endTime = Date.now(); tick();
+  submitted = true; finishAttempt();
+  finalOverall = sendProgress(partFracs(), true);
+  tick(); buildReview();
   $("submitBtn").disabled = true; $("submitBtn").textContent = "Submitted"; $("revBack").hidden = true;
   $("revEyebrow").textContent = "Submitted"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". You can tap a part number at the top to look back at your feedback.";
   $("endBtn").hidden = true; $("endConfirm").hidden = true;
-  sendLive(); showAgain();
+  showAgain();
 });
 
 /* ---------- End my task early ---------- */
@@ -1903,121 +2154,158 @@ $("endNo").addEventListener("click", () => { $("endConfirm").hidden = true; $("e
 $("endYes").addEventListener("click", () => {
   $("endConfirm").hidden = true;
   if (submitted) return;
-  endedEarly = true; submitted = true; endTime = Date.now(); tick();
+  endedEarly = true; submitted = true; finishAttempt();
   document.querySelectorAll("#app input.box").forEach(i => i.readOnly = true);
   document.querySelectorAll("#app input.rng, #app select").forEach(r => r.disabled = true);
   document.querySelectorAll("#app .small-btn:not(.hint-btn)").forEach(b => b.hidden = true);
   document.querySelectorAll("#app .missing").forEach(e => e.classList.remove("missing"));
+  finalOverall = sendProgress(partFracs(), true, true);
+  tick();
   $("endBtn").hidden = true;
   $("submitBtn").hidden = true; $("revBack").hidden = true;
   $("revEyebrow").textContent = "Task ended"; $("revTitle").textContent = "Well done, " + $("fn").value.trim();
   $("revSub").textContent = "Time taken: " + elapsed() + ". Your scores have been sent to your teacher. Parts you didn't check show as not done." + (ALL_PARTS.some(p => checked[p]) ? " You can tap a part number at the top to look back at your feedback." : "");
   showScreen("review");
-  sendLive(); showAgain();
+  showAgain();
 });
 
 /* ---------- Start again (as many times as they like, on any device) ---------- */
 const RESTART_KEY = TASK_SLUG + ":restart";
 function showAgain() { $("againBtn").hidden = false; updateAgain(); }
-function updateAgain() { if (!submitted) return; const ok = allSent() && liveLibReady(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
+function updateAgain() { if (!submitted) return; const ok = allSent(); $("againBtn").disabled = !ok; $("againNote").hidden = ok; }
 $("againBtn").addEventListener("click", () => {
   if (!submitted || !allSent()) return;
   try { sessionStorage.setItem(RESTART_KEY, $("fn").value.trim()); } catch (e) {}
   location.reload();
 });
 
-/* =====================================================================
-   LIVE SENDING (student → teacher's screen)
-   Each update holds the student's whole progress, so a missed update is
-   covered by the next. Unsent results are kept in this browser and resent
-   until the teacher's screen confirms them.
-   ===================================================================== */
-const OUTBOX = TASK_SLUG + ":outbox:" + ROOM;
-const attemptId = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-const DEVICE_KEY = TASK_SLUG + ":device";
-const deviceId = (() => { const d = store.get(DEVICE_KEY); if (typeof d === "string" && /^[A-Z2-9]{10}$/.test(d)) return d; const n = uid(10); store.set(DEVICE_KEY, n); return n; })();
-let seq = 0, sentAt = 0, stBusy = false;
-
-function progressPayload() {
-  const r4 = x => Math.round(x * 10000) / 10000;
-  const parts = ALL_PARTS.map(p => { if (!checked[p]) return null; const [s, m] = partScore(p); return r4(s / m); });
-  let overall = null;
-  if (submitted) { const [s, m] = totals(); overall = m ? r4(s / m) : null; }
-  return { type: "progress", room: ROOM, id: attemptId, startedAt: startTime, device: deviceId, seq: ++seq, name: $("fn").value.trim(), cls: studentClass(), parts, overall, finished: submitted, endedEarly, submittedAt: submitted ? endTime : null, acked: false };
-}
-function allSent() { const o = currentOutbox(); return !o || o.acked; }
-function sendLive() {
-  if (MODE !== "student") return;
-  const payload = progressPayload();
-  payload.savedAt = Date.now();
-  store.set(OUTBOX, payload);
-  outboxMem = payload;
-  sentAt = 0; stTick(true);
-  updateSendStatus();
-}
-let outboxMem = null; // copy in memory in case browser storage is blocked
-function currentOutbox() { return store.get(OUTBOX) || outboxMem; }
-// Post the latest progress to Firebase (no sign-in needed); resend every 8 seconds until the teacher's screen confirms it.
-async function flushOutbox(force) {
-  const o = currentOutbox();
-  if (!o || o.acked || !/^[A-Z2-9]{6}$/.test(ROOM)) return;
-  if (!force && sentAt && Date.now() - sentAt < 8000) return;
-  sentAt = Date.now();
-  const m = fbMsg(o); if (!m) return;
-  try { await fbReq("POST", ROOM + "/in", m); } catch (e) {}
-}
-// Check for the teacher's reply, only while something is waiting.
-async function pollReplies() {
-  let got; try { got = await fbReq("GET", ROOM + "/out/" + deviceId); } catch (e) { return; }
-  if (!got || typeof got !== "object") return;
-  for (const k of Object.keys(got)) {
-    let d = null; try { d = JSON.parse(got[k] && got[k].p); } catch (e) {}
-    fbReq("DELETE", ROOM + "/out/" + deviceId + "/" + k).catch(() => {});
-    if (!d || d.type !== "ack") continue;
-    const o = currentOutbox();
-    if (o && d.id === o.id && d.seq >= o.seq) { o.acked = true; store.set(OUTBOX, o); outboxMem = o; }
-  }
-  updateSendStatus();
-}
-async function stTick(force) {
-  if (MODE !== "student" || stBusy || allSent()) return;
-  stBusy = true;
-  try { await flushOutbox(force); await pollReplies(); } finally { stBusy = false; }
-}
-function ensureConnection() { stTick(true); }
-setInterval(() => stTick(false), 2000);
-window.addEventListener("online", () => { if (MODE === "student" && !allSent()) stTick(true); });
-
-function updateSendStatus() {
+/* ---------- Sending status (hook called by the live connection code) ---------- */
+function onSendStatus(sent) {
   if (MODE !== "student" || !started) return;
-  const o = currentOutbox();
-  const sent = !o || o.acked;
   const pill = $("liveStat");
-  // Full wording, plus a short form that only shows on an upright phone (screen readers always get the full wording)
+  // Full wording, plus a short form that only shows on a phone (screen readers always get the full wording)
   const say = (long, short, cls) => { pill.className = "live-stat" + cls; pill.replaceChildren(el("span", { class: "ls-long", text: long }), el("span", { class: "ls-short", "aria-hidden": "true", text: short })); };
-  if (!liveLibReady()) say("Can't reach your teacher's screen", "Not sent", "");
-  else if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
+  if (sent) say("Sent to your teacher ✓", "✓ Sent", " ok");
   else say("Waiting for your teacher's screen…", "Waiting…", "");
   if (submitted) {
     updateAgain();
-    const s = $("saveStatus"); s.hidden = false;
-    if (sent && liveLibReady()) { s.className = "save ok"; s.textContent = "Sent to your teacher ✓"; }
-    else { s.className = "save wait"; s.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
+    const st = $("saveStatus"); st.hidden = false;
+    if (sent) { st.className = "save ok"; st.textContent = "Sent to your teacher ✓"; }
+    else { st.className = "save wait"; st.textContent = "Waiting for your teacher's screen. Keep this page open and your results will send automatically."; }
   }
+}
+
+/* ---------- Calculator ----------
+   For working out only: it never fills in or marks answers, and nothing from it is sent.
+   Keys: numbers, + − × ÷, brackets, x² (squares what's before it), √ (square root of what follows),
+   a/b (a fraction such as 3⁄4, worked out as a decimal), % (turns the number on screen into a decimal: 45 → 0.45). */
+const calc = { expr: "", out: "0", fresh: false };
+// Work out an expression typed with the calculator's own symbols. Returns a number, or null if it doesn't make sense.
+function calcEval(src) {
+  const t = String(src).replace(/\s+/g, ""); let i = 0;
+  const peek = () => t[i];
+  function num() { const m = /^\d*\.?\d+|^\d+\.?/.exec(t.slice(i)); if (!m) return null; i += m[0].length; return parseFloat(m[0]); }
+  function atom() {
+    const c = peek();
+    if (c === "(") { i++; const v = expr(); if (peek() === ")") i++; return v; } // a missing ")" is closed automatically
+    if (c === "√") { i++; const v = power(); return v === null || v < 0 ? null : Math.sqrt(v); }
+    if (c === "−" || c === "-") { i++; const v = power(); return v === null ? null : -v; }
+    let v = num(); if (v === null) return null;
+    if (peek() === "⁄") { i++; const d = num(); if (d === null || d === 0) return null; v = v / d; } // a fraction binds tightly: 3⁄4
+    return v;
+  }
+  function power() { let v = atom(); while (v !== null && peek() === "²") { i++; v = v * v; } return v; }
+  function term() {
+    let v = power();
+    while (v !== null) {
+      const c = peek();
+      if (c === "×" || c === "*") { i++; const w = power(); v = w === null ? null : v * w; }
+      else if (c === "÷" || c === "/") { i++; const w = power(); v = w === null || w === 0 ? null : v / w; }
+      else if (c === "(" || c === "√" || (c && /\d/.test(c) && /[)²]/.test(t[i - 1]))) { const w = power(); v = w === null ? null : v * w; } // 2(3+4), 2√9
+      else break;
+    }
+    return v;
+  }
+  function expr() {
+    let v = term();
+    while (v !== null && (peek() === "+" || peek() === "−" || peek() === "-")) { const c = t[i++]; const w = term(); v = w === null ? null : c === "+" ? v + w : v - w; }
+    return v;
+  }
+  if (!t) return null;
+  const v = expr();
+  return v === null || i !== t.length || !isFinite(v) ? null : v;
+}
+function calcFmt(v) {
+  if (v === null) return "Error";
+  if (Math.abs(v) < 1e-12) return "0";
+  let s = String(parseFloat(v.toPrecision(10)));
+  if (/e/.test(s)) s = v.toPrecision(6);
+  return s.replace("-", "−");
+}
+function calcShow() { $("calcExpr").textContent = calc.expr.replace(/⁄/g, "/"); $("calcOut").textContent = calc.out; }
+function calcKey(k) {
+  if (k === "C") { calc.expr = ""; calc.out = "0"; calc.fresh = false; return calcShow(); }
+  if (k === "DEL") { if (calc.fresh) { calc.fresh = false; } calc.expr = calc.expr.slice(0, -1); return calcPreview(); }
+  if (k === "=") { const v = calcEval(calc.expr); calc.out = calcFmt(v); if (v !== null) { calc.expr = calc.out === "0" ? "" : calc.out.replace("−", "−"); calc.fresh = true; } return calcShow(); }
+  if (k === "%") { // the number on screen becomes a decimal: 45 → 0.45
+    const m = /(\d*\.?\d+|\d+\.?)$/.exec(calc.expr);
+    if (m) { calc.expr = calc.expr.slice(0, m.index) + calcFmt(parseFloat(m[0]) / 100); calc.fresh = false; }
+    return calcPreview();
+  }
+  // After =, typing a number starts fresh; typing an operation carries on from the answer.
+  if (calc.fresh && /[\d.√(]/.test(k)) calc.expr = "";
+  calc.fresh = false;
+  calc.expr = (calc.expr + k).slice(0, 80);
+  calcPreview();
+}
+function calcPreview() { const v = calcEval(calc.expr); calc.out = calc.expr === "" ? "0" : v === null ? calc.out : calcFmt(v); calcShow(); }
+let calcPos = null;
+function calcPlace() {
+  const c = $("calc");
+  if (innerWidth <= 560) { c.style.left = ""; c.style.top = ""; return; }
+  if (!calcPos) calcPos = { x: innerWidth - c.offsetWidth - 24, y: Math.max(80, innerHeight - c.offsetHeight - 24) };
+  calcPos.x = Math.min(Math.max(8, calcPos.x), innerWidth - c.offsetWidth - 8);
+  calcPos.y = Math.min(Math.max(8, calcPos.y), innerHeight - c.offsetHeight - 8);
+  c.style.left = calcPos.x + "px"; c.style.top = calcPos.y + "px";
+}
+function calcOpen() { const c = $("calc"); c.hidden = false; document.body.classList.add("calc-on"); calcPlace(); calcShow(); c.focus({ preventScroll: true }); }
+function calcClose() { $("calc").hidden = true; document.body.classList.remove("calc-on"); }
+if (MODE === "student") {
+  document.addEventListener("click", e => { if (e.target.closest(".calc-open")) { $("calc").hidden ? calcOpen() : calcClose(); } });
+  $("calcClose").addEventListener("click", calcClose);
+  $("calcKeys").addEventListener("click", e => { const b = e.target.closest(".ck"); if (b) calcKey(b.dataset.k); });
+  // Keyboard on a laptop, only while the calculator has focus (answer boxes are never affected)
+  $("calc").addEventListener("keydown", e => {
+    const map = { "*": "×", "x": "×", "/": "÷", "-": "−", "+": "+", "(": "(", ")": ")", ".": ".", "%": "%", "Enter": "=", "=": "=", "Backspace": "DEL", "Delete": "C", "^": "²" };
+    if (e.key === "Escape") { calcClose(); return; }
+    if (e.key === " ") return; // Space presses the focused key
+    const k = /^\d$/.test(e.key) ? e.key : map[e.key];
+    if (k) { e.preventDefault(); calcKey(k); }
+  });
+  // Drag by the title bar (mouse, pen or finger); on a phone it sits at the bottom instead.
+  let drag = null;
+  $("calcBar").addEventListener("pointerdown", e => {
+    if (innerWidth <= 560 || e.target.closest(".calc-x")) return;
+    const r = $("calc").getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+    $("calcBar").setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  $("calcBar").addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; calcPos = { x: e.clientX - drag.dx, y: e.clientY - drag.dy }; calcPlace(); });
+  const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+  $("calcBar").addEventListener("pointerup", endDrag); $("calcBar").addEventListener("pointercancel", endDrag);
+  window.addEventListener("resize", () => { if (!$("calc").hidden) calcPlace(); });
 }
 
 /* ---------- Start the right page ---------- */
 if (MODE === "teacher") {
-  teacherInit();
+  $("teacher").hidden = false;
+  teacherInit(); // reopens the class that was open before a refresh, and removes classes older than 14 days
+  if (TS) showLive(); else showSetup();
 } else {
   $("app").hidden = false;
   document.title = TASK_TITLE;
   if (LINK_CLASS) { $("classTag").hidden = false; $("classShow").textContent = LINK_CLASS; }
   else { $("classField").hidden = false; $("cl").required = true; }
-  // A result from an earlier visit that never reached the teacher is sent now.
-  purgeExpired();
-  const leftover = store.get(OUTBOX);
-  if (leftover && !leftover.acked) { outboxMem = leftover; ensureConnection(); }
+  studentInit(); // also sends anything left over from an earlier visit
   // Start again: the same student goes straight back in with a fresh task.
   let again = ""; try { again = sessionStorage.getItem(RESTART_KEY) || ""; sessionStorage.removeItem(RESTART_KEY); } catch (e) {}
   if (again) { $("fn").value = again; $("startBtn").disabled = !nameOK(); if (nameOK()) $("startBtn").click(); }
